@@ -6,6 +6,16 @@ Log kronologis perbaikan, regresi, dan audit — dipindah dari README supaya pan
 
 <!-- isi-dipindah-dari-README -->
 
+## Pindahkan sisa tagihan Tempo ke siklus baru (3 Desember 2026)
+
+- Tombol baru **Tutup & Pindahkan Sisa ke Tempo Baru** di detail pelanggan Tempo
+  (tampil kalau sudah ada pembayaran tapi tagihan belum lunas). Transaksi lama dicatat
+  sebesar kas yang benar-benar masuk (lunas) dengan baris minus "Sisa dipindahkan ke
+  Tempo baru"; sisanya disimpan di kolom baru `subscriptions.saldo_sebelumnya` dan
+  muncul sebagai "Sisa Tagihan Periode Lalu" di siklus baru (detail, nota WA/PDF,
+  Laporan per pelanggan, hitungan Belum Dibayar). Baru masuk omset saat dilunasi.
+- **Wajib jalankan SQL** di `docs/migrasi-database.md` (kolom `saldo_sebelumnya`).
+
 ## Autofill email/password nyasar ke kolom biasa (28 November 2026)
 
 - Chrome/Android mengisi email & password tersimpan ke kolom teks biasa (mis. kolom

@@ -1188,6 +1188,50 @@ const result = await page.evaluate(async () => {
     closeSubsDetail();
   });
 
+  await step('tutupTempoPindahSisa(): sisa belum lunas dipindah ke Tempo baru -- transaksi lama sebesar kas masuk saja, sisa jadi tagihan awal siklus baru dan baru masuk omset saat dilunasi (tidak dobel)', async () => {
+    const originalConfirm = window.confirm;
+    const savedSub = { dp:tempoSub.dp, saldo:tempoSub.saldoSebelumnya, sb:tempoSub.statusBayar, la:tempoSub.lunasAt, ti:tempoSub.transactionId, tt:tempoSub.tempoTotal, tc:tempoSub.tempoCount };
+    const savedTx = transactions.slice(), savedRows = fakeUsageRows, savedList = currentUsageList.slice(), savedWork = allWorkUsage.slice();
+    window.confirm = () => true;
+    try {
+      currentSubscriptionId = 'sub-tempo-1';
+      const mk = (id, sub) => toDbRow({ id, tanggal:'2026-12-01', berat:0, catatan:'', type:'layanan_tambahan', layananNama:'Cuci Setrika', qty:1, satuan:'kg', harga:sub, subtotal:sub });
+      fakeUsageRows = [mk('pk-1', 60000), mk('pk-2', 40000)];
+      tempoSub.dp = 70000; tempoSub.saldoSebelumnya = 0; tempoSub.statusBayar = 'belum';
+      await openSubsDetail('sub-tempo-1');
+      if (document.getElementById('btnTutupPindahSisa').style.display === 'none') throw new Error('tombol Tutup & Pindahkan Sisa harus tampil saat ada DP tapi masih ada sisa');
+      await tutupTempoPindahSisa();
+      const tx = transactions[transactions.length - 1];
+      if (!tx || tx.total !== 70000 || tx.dp !== 70000 || tx.status !== 'lunas') throw new Error('transaksi penutup harus sebesar kas masuk 70000 lunas, got ' + JSON.stringify(tx));
+      const sumItems = tx.items.reduce((a, it) => a + it.subtotal, 0);
+      if (sumItems !== tx.total) throw new Error('jumlah item harus sama dengan total, got ' + sumItems + ' vs ' + tx.total);
+      if (!tx.items.some(it => it.subtotal === -30000)) throw new Error('harus ada baris minus sisa yang dipindahkan: ' + JSON.stringify(tx.items));
+      if (tempoSub.saldoSebelumnya !== 30000 || tempoSub.dp !== 0) throw new Error('saldo harus 30000 & dp 0, got saldo=' + tempoSub.saldoSebelumnya + ' dp=' + tempoSub.dp);
+      if (currentUsageList.length !== 0) throw new Error('catatan kunjungan siklus lama harus direset');
+      if (subscriptionOutstanding(tempoSub) !== 30000) throw new Error('Belum Dibayar (Laporan) harus 30000 untuk siklus baru, got ' + subscriptionOutstanding(tempoSub));
+      if (trxCashReceived(tx) !== 70000) throw new Error('kas masuk transaksi lama harus 70000');
+      // Siklus baru: laundry baru 50000 + saldo 30000 = tagihan 80000
+      fakeUsageRows = [mk('pk-3', 50000)];
+      await refreshSubsDetail();
+      if (tempoSub._calc.totalTagihan !== 80000 || tempoSub._calc.sisaBayar !== 80000) throw new Error('tagihan siklus baru harus 80000, got ' + JSON.stringify(tempoSub._calc));
+      if (document.getElementById('sumSaldoRow').style.display === 'none') throw new Error('baris Sisa Tagihan Periode Lalu harus tampil');
+      if (!subsInvoiceTextWA(tempoSub).includes('Sisa Tagihan Periode Lalu')) throw new Error('nota tagihan WA harus memuat Sisa Tagihan Periode Lalu');
+      // Dilunasi di siklus baru: omset baru mencakup saldo (bukan dobel), saldo direset
+      tempoSub.dp = 80000;
+      await refreshSubsDetail();
+      await markSubsLunas();
+      const tx2 = transactions[transactions.length - 1];
+      if (tx2.total !== 80000 || !tx2.items.some(it => it.nama === 'Sisa Tagihan Periode Sebelumnya' && it.subtotal === 30000)) throw new Error('transaksi pelunasan harus memuat baris saldo 30000, got ' + JSON.stringify(tx2));
+      if (tempoSub.saldoSebelumnya !== 0) throw new Error('saldo harus direset setelah dilunasi');
+      closeSubsDetail();
+    } finally {
+      window.confirm = originalConfirm;
+      transactions = savedTx; fakeUsageRows = savedRows; currentUsageList = savedList; allWorkUsage = savedWork;
+      tempoSub.dp = savedSub.dp; tempoSub.saldoSebelumnya = savedSub.saldo; tempoSub.statusBayar = savedSub.sb;
+      tempoSub.lunasAt = savedSub.la; tempoSub.transactionId = savedSub.ti; tempoSub.tempoTotal = savedSub.tt; tempoSub.tempoCount = savedSub.tc;
+    }
+  });
+
   await step('REGRESI (audit 9 Okt 2026): markSubsLunas() (Tempo) tidak boleh mengubah state lokal kalau subscription_usage.delete() gagal -- dulu delete() ini TIDAK diperiksa error sama sekali', async () => {
     const originalConfirm = window.confirm;
     const originalFrom = sb.from;

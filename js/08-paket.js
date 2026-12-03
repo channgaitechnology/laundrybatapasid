@@ -36,6 +36,7 @@ async function loadSubscriptionsFromDB(){
     hargaLebihKg:Number(r.harga_lebih_kg)||0,
     kuotaKg:Number(r.kuota_kg)||0, tanggalMulai:r.tanggal_mulai, tanggalSelesai:r.tanggal_selesai,
     status:r.status||'aktif', statusBayar:r.status_bayar||'belum', dp:Number(r.dp)||0,
+    saldoSebelumnya:Number(r.saldo_sebelumnya)||0,
     lunasAt:r.lunas_at||null, transactionId:r.transaction_id||null, terpakai:0,
     outletId: r.outlet_id!=null ? String(r.outlet_id) : null
   }));
@@ -92,7 +93,7 @@ async function loadAllUsageTotals(){
   });
   subscriptions.forEach(s=>{
     s.terpakai = totals[s.id] || 0;
-    s.tempoTotal = tempoTotals[s.id] || 0;
+    s.tempoTotal = (tempoTotals[s.id] || 0) + (s.saldoSebelumnya || 0); // termasuk sisa tagihan periode lalu yang dipindahkan
     s.tempoCount = tempoGroupKeys[s.id] ? tempoGroupKeys[s.id].size : 0;
   });
 }
@@ -297,11 +298,12 @@ async function refreshSubsDetail(){
   const excessCost = Math.round(excessKg * excessRate); // bulatkan ke rupiah -- excessRate (hargaPaket/kuotaKg) bisa desimal berulang, residu floating-point bisa bikin perbandingan/total meleset sedikit
   const extraList = currentUsageList.filter(u=>u.type==='layanan_tambahan');
   const extraTotal = extraList.reduce((sum,u)=>sum+u.subtotal,0);
-  const totalTagihan = s.hargaPaket + excessCost + extraTotal;
+  const saldo = tempo ? (s.saldoSebelumnya||0) : 0; // sisa tagihan periode Tempo sebelumnya yang dipindahkan ke siklus ini
+  const totalTagihan = s.hargaPaket + excessCost + extraTotal + saldo;
   const sisaBayar = Math.max(totalTagihan - (s.dp||0), 0);
   const lebihBayar = Math.max((s.dp||0) - totalTagihan, 0);
   const lunasNow = tempo ? (totalTagihan>0 && sisaBayar<=0) : s.statusBayar==='lunas';
-  s._calc = { excessKg, excessCost, extraTotal, totalTagihan, sisaBayar, lebihBayar, excessRate, lunasNow };
+  s._calc = { excessKg, excessCost, extraTotal, saldo, totalTagihan, sisaBayar, lebihBayar, excessRate, lunasNow };
 
   document.getElementById('subsKuotaCard').style.display = tempo ? 'none' : 'block';
   document.getElementById('subsTempoCard').style.display = tempo ? 'block' : 'none';
@@ -332,6 +334,8 @@ async function refreshSubsDetail(){
   document.getElementById('sumKelebihan').textContent = `${fmtKg(excessKg)} kg × ${rupiah(excessRate)} = ${rupiah(excessCost)}`;
   document.getElementById('sumExtraRow').style.display = extraTotal>0 ? 'flex' : 'none';
   document.getElementById('sumExtra').textContent = rupiah(extraTotal);
+  document.getElementById('sumSaldoRow').style.display = saldo>0 ? 'flex' : 'none';
+  document.getElementById('sumSaldo').textContent = rupiah(saldo);
   document.getElementById('sumTotal').textContent = rupiah(totalTagihan);
   document.getElementById('sumDP').textContent = rupiah(s.dp||0);
   document.getElementById('sumSisa').textContent = rupiah(sisaBayar);
@@ -341,6 +345,8 @@ async function refreshSubsDetail(){
 
   document.getElementById('subsPayBadge').innerHTML = `<span class="badge ${lunasNow?'badge-lunas':'badge-belum'}">${lunasNow?t('LUNAS'):t('BELUM LUNAS')}</span>`;
   document.getElementById('btnMarkLunas').style.display = (tempo ? totalTagihan<=0 : s.statusBayar==='lunas') ? 'none' : 'flex';
+  // Tombol pindah-sisa: hanya Tempo yang sudah ada pembayaran tapi belum menutup seluruh tagihan.
+  document.getElementById('btnTutupPindahSisa').style.display = (tempo && sisaBayar>0 && (s.dp||0)>0) ? 'flex' : 'none';
 
   renderUsageList();
 }
@@ -361,7 +367,7 @@ function subscriptionOutstanding(s){
   const excessKg = Math.max(terpakai - s.kuotaKg, 0);
   const excessRate = s.hargaLebihKg>0 ? s.hargaLebihKg : (s.kuotaKg>0 ? s.hargaPaket/s.kuotaKg : 0);
   const excessCost = Math.round(excessKg * excessRate); // bulatkan ke rupiah -- excessRate (hargaPaket/kuotaKg) bisa desimal berulang, residu floating-point bisa bikin perbandingan/total meleset sedikit
-  const totalTagihan = s.hargaPaket + excessCost + extraTotal;
+  const totalTagihan = s.hargaPaket + excessCost + extraTotal + (s.saldoSebelumnya||0);
   return Math.max(totalTagihan - (s.dp||0), 0);
 }
 /* Rincian tagihan berjalan satu pelanggan (dipakai Laporan Per Pelanggan) --
@@ -375,7 +381,7 @@ function subscriptionOutstandingBreakdown(s){
   const excessKg = Math.max(terpakai - s.kuotaKg, 0);
   const excessRate = s.hargaLebihKg>0 ? s.hargaLebihKg : (s.kuotaKg>0 ? s.hargaPaket/s.kuotaKg : 0);
   const excessCost = Math.round(excessKg * excessRate); // bulatkan ke rupiah -- excessRate (hargaPaket/kuotaKg) bisa desimal berulang, residu floating-point bisa bikin perbandingan/total meleset sedikit
-  return { groups: groupExtrasIntoTransactions(extras), excessKg, excessCost, dp: s.dp||0, outstanding: subscriptionOutstanding(s) };
+  return { groups: groupExtrasIntoTransactions(extras), excessKg, excessCost, saldo: s.saldoSebelumnya||0, dp: s.dp||0, outstanding: subscriptionOutstanding(s) };
 }
 /* Kelompokkan baris layanan_tambahan (Tempo) yang dicatat SEKALIGUS dalam satu
    kunjungan (batch_id sama, dari submitExtraServiceBatch()) jadi satu
@@ -829,6 +835,69 @@ async function saveSubsDP(){
   showToast(t('DP disimpan'));
   await refreshSubsDetail();
 }
+/* Tutup siklus Tempo SEBELUM tagihannya lunas, lalu pindahkan sisanya ke siklus
+   baru (kolom subscriptions.saldo_sebelumnya). Pencatatan berbasis kas: transaksi
+   penutup HANYA sebesar uang yang benar-benar sudah masuk (s.dp), dengan satu
+   baris minus "Sisa dipindahkan ke Tempo baru" supaya jumlah item = total. Sisa
+   itu baru jadi omset saat dilunasi di siklus baru (lewat baris "Sisa Tagihan
+   Periode Sebelumnya" di transaksi penutup siklus itu) -- jadi tidak pernah
+   terhitung dobel. Urutan: update subscription DULU (sisa tersimpan), baru
+   hapus catatan kunjungan; kalau hapus gagal, update dibatalkan lagi. */
+async function tutupTempoPindahSisa(){
+  const s = subscriptions.find(x=>x.id===currentSubscriptionId);
+  if(!s || !s._calc || !isTempo(s)) return;
+  const calc = s._calc;
+  const dibayar = s.dp||0;
+  const sisa = calc.sisaBayar;
+  if(sisa<=0){ showToast(t('Tidak ada sisa tagihan untuk dipindahkan')); return; }
+  if(dibayar<=0){ showToast(t('Catat pembayaran (DP) dulu sebelum memindahkan sisa')); return; }
+  const confirmMsg = `${t('Tutup siklus Tempo ini?')}\n\n${t('Sudah dibayar')}: ${rupiah(dibayar)} → ${t('masuk Laporan & Riwayat sebagai transaksi lunas')}\n${t('Sisa')}: ${rupiah(sisa)} → ${t('dipindahkan jadi tagihan pertama di Tempo baru')}`;
+  if(!confirm(confirmMsg)) return;
+  const extras = currentUsageList.filter(u=>u.type==='layanan_tambahan');
+  const items = [];
+  if(calc.excessCost>0) items.push({ nama:t('Kelebihan Kuota'), qty:calc.excessKg, satuan:'kg', harga:calc.excessRate, subtotal:calc.excessCost });
+  extras.forEach(u=>{ items.push({ nama:u.layananNama, qty:u.qty, satuan:u.satuan, harga:u.harga, subtotal:u.subtotal }); });
+  if(calc.saldo>0) items.push({ nama:t('Sisa Tagihan Periode Sebelumnya'), qty:1, satuan:'', harga:calc.saldo, subtotal:calc.saldo });
+  items.push({ nama:t('Sisa dipindahkan ke Tempo baru'), qty:1, satuan:'', harga:-sisa, subtotal:-sisa });
+  const today = todayISO();
+  const kunjunganCount = groupExtrasIntoTransactions(extras).length;
+  const catatan = `${t('Pembayaran Tempo (Bayar Nanti) - rekap')} ${kunjunganCount} ${currentLang==='en' ? (kunjunganCount===1?'visit':'visits') : t('kunjungan')} — ${t('sisa')} ${rupiah(sisa)} ${t('dipindahkan ke Tempo baru')}`;
+  const { data, error } = await sb.from('transactions').insert({
+    user_id: shopOwnerId, kode: await nextKode(), nama:s.nama, hp:s.hp, tanggal: today,
+    estimasi:null, items, diskon:0, total: dibayar, dp: dibayar,
+    status:'lunas', lunas_at: today, catatan,
+    ...(s.outletId ? { outlet_id: s.outletId } : (currentOutletId ? { outlet_id: currentOutletId } : {}))
+  }).select().single();
+  if(error){ showToast(t('Gagal membuat catatan pembayaran')); return; }
+  transactions.push({
+    id:data.id, kode:data.kode, nama:data.nama, hp:data.hp, tanggal:data.tanggal, estimasi:data.estimasi,
+    items:data.items, diskon:Number(data.diskon), total:Number(data.total), dp:Number(data.dp),
+    status:data.status, lunasAt:data.lunas_at||null, catatan:data.catatan, outletId: data.outlet_id!=null ? String(data.outlet_id) : null
+  });
+  const prev = { dp:s.dp, saldo:s.saldoSebelumnya||0, statusBayar:s.statusBayar, lunasAt:s.lunasAt, transactionId:s.transactionId };
+  const { error: errSub } = await sb.from('subscriptions').update({
+    status_bayar:'belum', dp:0, saldo_sebelumnya: sisa, lunas_at: today, transaction_id: data.id
+  }).eq('id', s.id);
+  if(errSub){
+    showToast(t('Pembayaran tercatat, tapi gagal memindahkan sisa -- muat ulang sebelum mengubah apa pun lagi'));
+    await refreshSubsDetail(); renderSubscriptions(); return;
+  }
+  const { error: errUsageDelete } = await sb.from('subscription_usage').delete().eq('subscription_id', s.id);
+  if(errUsageDelete){
+    await sb.from('subscriptions').update({
+      status_bayar:prev.statusBayar, dp:prev.dp, saldo_sebelumnya:prev.saldo, lunas_at:prev.lunasAt, transaction_id:prev.transactionId
+    }).eq('id', s.id);
+    showToast(t('Pembayaran tercatat, tapi gagal mereset catatan kunjungan Tempo -- muat ulang sebelum mengubah apa pun lagi'));
+    await refreshSubsDetail(); renderSubscriptions(); return;
+  }
+  allWorkUsage = allWorkUsage.filter(u=>u.subscriptionId!==s.id);
+  s.statusBayar = 'belum'; s.dp = 0; s.saldoSebelumnya = sisa; s.lunasAt = today; s.transactionId = data.id;
+  s.tempoTotal = sisa; s.tempoCount = 0;
+  currentUsageList = [];
+  showToast(`${t('Siklus ditutup. Sisa')} ${rupiah(sisa)} ${t('dipindahkan ke Tempo baru.')}`);
+  await refreshSubsDetail();
+  renderSubscriptions();
+}
 async function markSubsLunas(){
   const s = subscriptions.find(x=>x.id===currentSubscriptionId);
   if(!s || !s._calc) return;
@@ -847,6 +916,7 @@ async function markSubsLunas(){
   extras.forEach(u=>{
     items.push({ nama:u.layananNama, qty:u.qty, satuan:u.satuan, harga:u.harga, subtotal:u.subtotal });
   });
+  if(tempo && calc.saldo>0) items.push({ nama:t('Sisa Tagihan Periode Sebelumnya'), qty:1, satuan:'', harga:calc.saldo, subtotal:calc.saldo });
   const today = todayISO();
   const kunjunganCount = tempo ? groupExtrasIntoTransactions(extras).length : 0;
   const catatan = tempo
@@ -887,13 +957,13 @@ async function markSubsLunas(){
     }
     allWorkUsage = allWorkUsage.filter(u=>u.subscriptionId!==s.id);
     const { error: err2 } = await sb.from('subscriptions').update({
-      status_bayar:'belum', dp: carryOver, lunas_at: today, transaction_id: data.id
+      status_bayar:'belum', dp: carryOver, saldo_sebelumnya: 0, lunas_at: today, transaction_id: data.id
     }).eq('id', s.id);
     if(err2){
       showToast(t('Pembayaran tercatat, tapi gagal mereset status Tempo -- muat ulang sebelum mengubah apa pun lagi'));
       await refreshSubsDetail(); renderSubscriptions(); return;
     }
-    s.statusBayar = 'belum'; s.dp = carryOver; s.lunasAt = today; s.transactionId = data.id;
+    s.statusBayar = 'belum'; s.dp = carryOver; s.saldoSebelumnya = 0; s.lunasAt = today; s.transactionId = data.id;
     s.tempoTotal = 0; s.tempoCount = 0;
     currentUsageList = [];
     showToast(carryOver>0
@@ -952,6 +1022,7 @@ function subsInvoiceTextWA(s){
       });
   }
   lines.push('-------------------------------');
+  if(calc.saldo>0) lines.push(`${t('Sisa Tagihan Periode Lalu')} : ${rupiah(calc.saldo)}`);
   lines.push(`*${t('TOTAL TAGIHAN')} : ${rupiah(calc.totalTagihan)}*`);
   lines.push(`${t('Sudah Dibayar')} : ${rupiah(s.dp||0)}`);
   lines.push(`${t('Sisa Bayar')} : ${rupiah(calc.sisaBayar)}`);
@@ -1003,6 +1074,7 @@ function buildSubsInvoicePDFLines(s){
       });
   }
   L.push({t: div, s:9});
+  if(calc.saldo>0) L.push({t:`${t('Sisa Tagihan Periode Lalu')} : ${rupiah(calc.saldo)}`, s:9, indent:17});
   L.push({t:`${t('Total Tagihan')}  : ${rupiah(calc.totalTagihan)}`, b:true, s:9, indent:17});
   L.push({t:`${t('Sudah Dibayar')}  : ${rupiah(s.dp||0)}`, s:9, indent:17});
   L.push({t:`${t('Sisa Bayar')}     : ${rupiah(calc.sisaBayar)}`, s:9, indent:17});
@@ -1092,7 +1164,7 @@ async function deleteSubscription(){
       const { data, error: errRestore } = await sb.from('subscriptions').insert({
         user_id: shopOwnerId, nama: s.nama, hp: s.hp, paket_nama: s.paketNama, harga_paket: s.hargaPaket,
         harga_lebih_kg: s.hargaLebihKg, kuota_kg: s.kuotaKg, tanggal_mulai: s.tanggalMulai, tanggal_selesai: s.tanggalSelesai,
-        status: s.status, status_bayar: s.statusBayar, dp: s.dp, lunas_at: s.lunasAt, transaction_id: s.transactionId,
+        status: s.status, status_bayar: s.statusBayar, dp: s.dp, saldo_sebelumnya: s.saldoSebelumnya||0, lunas_at: s.lunasAt, transaction_id: s.transactionId,
         ...(s.outletId ? { outlet_id: s.outletId } : {})
       }).select().single();
       if(errRestore){ showToast(t('Gagal mengembalikan pelanggan paket')); return; }
@@ -1100,7 +1172,7 @@ async function deleteSubscription(){
         id:data.id, nama:data.nama, hp:data.hp, paketNama:data.paket_nama, hargaPaket:Number(data.harga_paket)||0,
         hargaLebihKg:Number(data.harga_lebih_kg)||0, kuotaKg:Number(data.kuota_kg)||0,
         tanggalMulai:data.tanggal_mulai, tanggalSelesai:data.tanggal_selesai, status:data.status||'aktif',
-        statusBayar:data.status_bayar||'belum', dp:Number(data.dp)||0, lunasAt:data.lunas_at||null,
+        statusBayar:data.status_bayar||'belum', dp:Number(data.dp)||0, saldoSebelumnya:Number(data.saldo_sebelumnya)||0, lunasAt:data.lunas_at||null,
         transactionId:data.transaction_id||null, terpakai:0, outletId: data.outlet_id!=null ? String(data.outlet_id) : null
       };
       subscriptions.push(restored);
