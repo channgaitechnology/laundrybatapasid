@@ -193,6 +193,12 @@ function subsOutstandingBlockHTML(s, bd){
       <span>${rupiah(bd.excessCost)}</span>
     </div>`);
   }
+  if(bd.saldo>0){
+    rows.push(`<div class="item-line" style="align-items:center;">
+      <span>${t('Sisa Tagihan Periode Lalu')}</span>
+      <span>${rupiah(bd.saldo)}</span>
+    </div>`);
+  }
   if(bd.dp>0){
     rows.push(`<div class="item-line" style="align-items:center;color:var(--ink-soft);">
       <span>${t('Sudah Dibayar')} (DP)</span>
@@ -224,7 +230,7 @@ async function renderPerPelangganReport(){
      -- lihat subscriptionOutstandingBreakdown(). */
   const subsForNama = visibleReportSubscriptions().filter(s=>s.nama===nama);
   const subsBreakdowns = subsForNama.map(s=>({ s, bd: subscriptionOutstandingBreakdown(s) })).filter(x=>x.bd.outstanding>0);
-  const subsTrxCount = subsBreakdowns.reduce((sum,x)=>sum+x.bd.groups.length+(x.bd.excessCost>0?1:0), 0);
+  const subsTrxCount = subsBreakdowns.reduce((sum,x)=>sum+x.bd.groups.length+(x.bd.excessCost>0?1:0)+(x.bd.saldo>0?1:0), 0);
   const subsOutstandingTotal = subsBreakdowns.reduce((sum,x)=>sum+x.bd.outstanding, 0);
 
   const totalTrx = list.length + subsTrxCount;
@@ -349,6 +355,7 @@ function downloadPerPelangganPDF(){
       row(label, g.tanggal, t('Belum Lunas'), g.total);
     });
     if(bd.excessCost>0){ anyBelum = true; row(t('Kelebihan Kuota'), s.tanggalMulai, t('Belum Lunas'), bd.excessCost); }
+    if(bd.saldo>0){ anyBelum = true; row(t('Sisa Tagihan Periode Lalu'), s.tanggalMulai, t('Belum Lunas'), bd.saldo); }
     if(bd.dp>0){ anyBelum = true; row(`${t('Sudah Dibayar')} (DP)`, s.tanggalMulai, '-', -bd.dp); }
     row(`${t('Sisa Tagihan Saat Ini')} — ${s.paketNama}`, null, null, bd.outstanding, true);
   });

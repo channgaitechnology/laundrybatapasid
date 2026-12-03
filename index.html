@@ -1371,6 +1371,7 @@
     <div class="card" style="box-shadow:none;border:1px solid var(--line);padding:14px;margin-top:14px;">
       <div class="item-line" id="sumHargaPaketRow"><span>Harga Paket</span><span id="sumHargaPaket">Rp0</span></div>
       <div class="item-line" id="sumKelebihanRow" style="display:none;"><span>Kelebihan Kuota</span><span id="sumKelebihan">Rp0</span></div>
+      <div class="item-line" id="sumSaldoRow" style="display:none;"><span>Sisa Tagihan Periode Lalu</span><span id="sumSaldo">Rp0</span></div>
       <div class="item-line" id="sumExtraRow" style="display:none;"><span id="sumExtraLabel">Layanan Tambahan</span><span id="sumExtra">Rp0</span></div>
       <div class="total-line"><span>Total Tagihan</span><span id="sumTotal">Rp0</span></div>
       <div class="item-line" style="margin-top:8px;"><span>Sudah Dibayar (DP)</span><span id="sumDP">Rp0</span></div>
@@ -1386,6 +1387,13 @@
     <div class="btn-row" style="margin-top:10px;">
       <button class="btn btn-accent btn-sm" id="btnMarkLunas" onclick="markSubsLunas()">✅ Tandai Lunas</button>
       <button class="btn btn-wa btn-sm" onclick="openSubsInvoiceShare()">Kirim Nota Tagihan</button>
+    </div>
+    <div class="btn-row" style="margin-top:8px;">
+      <button class="btn btn-outline btn-sm" id="btnTutupPindahSisa" style="display:none;" onclick="tutupTempoPindahSisa()">📦 Tutup &amp; Pindahkan Sisa ke Tempo Baru</button>
+    </div>
+    <div id="tempoCycleSection" style="display:none;margin-top:18px;">
+      <h2 style="font-size:14px;">Siklus Sebelumnya</h2>
+      <div id="tempoCycleList"></div>
     </div>
   </div>
 </div>

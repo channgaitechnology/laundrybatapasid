@@ -72,7 +72,7 @@ function hitungHargaSampai(usage, s, terpakaiUpTo){
 }
 function tempoUsageNotaTextWA(usage, s){
   const extras = extrasSampai(usage);
-  const totalHarga = extras.reduce((sum,u)=>sum+u.subtotal,0);
+  const totalHarga = extras.reduce((sum,u)=>sum+u.subtotal,0) + (s.saldoSebelumnya||0); // + sisa tagihan periode Tempo sebelumnya (kalau ada)
   const sisaBayar = Math.max(totalHarga - (s.dp||0), 0);
   const lebihBayar = Math.max((s.dp||0) - totalHarga, 0);
   const lines = [];
@@ -92,6 +92,7 @@ function tempoUsageNotaTextWA(usage, s){
   lines.push(`*${t('Rekap Riwayat Transaksi (Belum Ditagih)')}*`);
   lines.push(...extraGroupLinesWA(extras));
   lines.push('-------------------------------');
+  if(s.saldoSebelumnya>0) lines.push(`${t('Sisa Tagihan Periode Lalu')} : ${rupiah(s.saldoSebelumnya)}`);
   lines.push(`*${t('Total Tagihan Berjalan')} : ${rupiah(totalHarga)}*`);
   lines.push(`${t('Sudah Dibayar')} : ${rupiah(s.dp||0)}`);
   lines.push(`${t('Sisa Bayar')}    : ${rupiah(sisaBayar)}`);
@@ -107,7 +108,7 @@ function tempoUsageNotaTextWA(usage, s){
 function tempoBatchUsageNotaTextWA(newItems, s){
   const lastDate = newItems.reduce((max,u)=> u.tanggal>max?u.tanggal:max, newItems[0].tanggal);
   const extras = extrasSampai({ tanggal: lastDate });
-  const totalHarga = extras.reduce((sum,u)=>sum+u.subtotal,0);
+  const totalHarga = extras.reduce((sum,u)=>sum+u.subtotal,0) + (s.saldoSebelumnya||0); // + sisa tagihan periode Tempo sebelumnya (kalau ada)
   const sisaBayar = Math.max(totalHarga - (s.dp||0), 0);
   const lebihBayar = Math.max((s.dp||0) - totalHarga, 0);
   const lines = [];
@@ -129,6 +130,7 @@ function tempoBatchUsageNotaTextWA(newItems, s){
   lines.push(`*${t('Rekap Riwayat Transaksi (Belum Ditagih)')}*`);
   lines.push(...extraGroupLinesWA(extras));
   lines.push('-------------------------------');
+  if(s.saldoSebelumnya>0) lines.push(`${t('Sisa Tagihan Periode Lalu')} : ${rupiah(s.saldoSebelumnya)}`);
   lines.push(`*${t('Total Tagihan Berjalan')} : ${rupiah(totalHarga)}*`);
   lines.push(`${t('Sudah Dibayar')} : ${rupiah(s.dp||0)}`);
   lines.push(`${t('Sisa Bayar')}    : ${rupiah(sisaBayar)}`);
@@ -274,7 +276,7 @@ function sendUsageNotaWA(target){
    sudah dipecah begini dan tidak pernah dikeluhkan. */
 function buildTempoUsageNotaPDFLines(usage, s){
   const extras = extrasSampai(usage);
-  const totalHarga = extras.reduce((sum,u)=>sum+u.subtotal,0);
+  const totalHarga = extras.reduce((sum,u)=>sum+u.subtotal,0) + (s.saldoSebelumnya||0); // + sisa tagihan periode Tempo sebelumnya (kalau ada)
   const sisaBayar = Math.max(totalHarga - (s.dp||0), 0);
   const lebihBayar = Math.max((s.dp||0) - totalHarga, 0);
   const L = [];
@@ -296,6 +298,7 @@ function buildTempoUsageNotaPDFLines(usage, s){
   L.push({t:t('REKAP RIWAYAT TRANSAKSI (BELUM DITAGIH)'), b:true, s:9});
   L.push(...extraGroupLinesPDF(extras));
   L.push({t: div, s:9});
+  if(s.saldoSebelumnya>0) L.push({t:`${t('Sisa Tagihan Periode Lalu')} : ${rupiah(s.saldoSebelumnya)}`, s:9});
   L.push({t:`${t('Total Tagihan Berjalan')} : ${rupiah(totalHarga)}`, b:true, s:9});
   L.push({t:`${t('Sudah Dibayar')}          : ${rupiah(s.dp||0)}`, s:9});
   L.push({t:`${t('Sisa Bayar')}             : ${rupiah(sisaBayar)}`, s:9});
@@ -309,7 +312,7 @@ function buildTempoUsageNotaPDFLines(usage, s){
 function buildTempoBatchUsageNotaPDFLines(newItems, s){
   const lastDate = newItems.reduce((max,u)=> u.tanggal>max?u.tanggal:max, newItems[0].tanggal);
   const extras = extrasSampai({ tanggal: lastDate });
-  const totalHarga = extras.reduce((sum,u)=>sum+u.subtotal,0);
+  const totalHarga = extras.reduce((sum,u)=>sum+u.subtotal,0) + (s.saldoSebelumnya||0); // + sisa tagihan periode Tempo sebelumnya (kalau ada)
   const sisaBayar = Math.max(totalHarga - (s.dp||0), 0);
   const lebihBayar = Math.max((s.dp||0) - totalHarga, 0);
   const L = [];
@@ -333,6 +336,7 @@ function buildTempoBatchUsageNotaPDFLines(newItems, s){
   L.push({t:t('REKAP RIWAYAT TRANSAKSI (BELUM DITAGIH)'), b:true, s:9});
   L.push(...extraGroupLinesPDF(extras));
   L.push({t: div, s:9});
+  if(s.saldoSebelumnya>0) L.push({t:`${t('Sisa Tagihan Periode Lalu')} : ${rupiah(s.saldoSebelumnya)}`, s:9});
   L.push({t:`${t('Total Tagihan Berjalan')} : ${rupiah(totalHarga)}`, b:true, s:9});
   L.push({t:`${t('Sudah Dibayar')}          : ${rupiah(s.dp||0)}`, s:9});
   L.push({t:`${t('Sisa Bayar')}             : ${rupiah(sisaBayar)}`, s:9});

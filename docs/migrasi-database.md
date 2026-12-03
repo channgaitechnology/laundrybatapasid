@@ -229,6 +229,10 @@ with check (
 alter table transactions add column if not exists outlet_id bigint references outlets(id) on delete set null;
 alter table subscriptions add column if not exists outlet_id bigint references outlets(id) on delete set null;
 alter table expenses add column if not exists outlet_id bigint references outlets(id) on delete set null;
+
+-- Sisa tagihan Tempo yang dipindahkan ke siklus baru (fitur "Tutup & Pindahkan Sisa").
+-- Aman dijalankan ulang; baris lama otomatis bernilai 0.
+alter table subscriptions add column if not exists saldo_sebelumnya numeric not null default 0;
 ```
 
 Aman dijalankan kapan saja — kolom `outlet_id` nullable & baru dikirim
