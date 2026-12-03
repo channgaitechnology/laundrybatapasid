@@ -349,6 +349,55 @@ async function refreshSubsDetail(){
   document.getElementById('btnTutupPindahSisa').style.display = (tempo && sisaBayar>0 && (s.dp||0)>0) ? 'flex' : 'none';
 
   renderUsageList();
+  renderTempoCycleHistory(s);
+}
+/* Daftar "Siklus Sebelumnya" di detail pelanggan Tempo: transaksi penutup
+   siklus (markSubsLunas()/tutupTempoPindahSisa()) milik pelanggan ini, dikenali
+   dari nama + HP yang sama dan catatan berawalan "Pembayaran Tempo (Bayar
+   Nanti) - rekap". Catatan kunjungan lama sengaja direset saat siklus ditutup,
+   jadi rinciannya hanya ada di transaksi ini (tombol Nota membukanya).
+   Transaksi lama dimuat dulu kalau belum (ensureAllTransactionsLoaded). */
+var TEMPO_CYCLE_CATATAN_PREFIX = 'Pembayaran Tempo (Bayar Nanti) - rekap';
+function tempoCycleTransactions(s){
+  const pref = TEMPO_CYCLE_CATATAN_PREFIX;
+  const prefLocal = t(pref);
+  return visibleTransactions()
+    .filter(x=> x.nama===s.nama && (x.hp||'')===(s.hp||'') && typeof x.catatan==='string' && (x.catatan.startsWith(pref) || x.catatan.startsWith(prefLocal)))
+    .slice()
+    .sort((a,b)=> (b.lunasAt||b.tanggal||'').localeCompare(a.lunasAt||a.tanggal||'') || String(b.kode).localeCompare(String(a.kode)));
+}
+function renderTempoCycleHistory(s){
+  const sec = document.getElementById('tempoCycleSection');
+  const el = document.getElementById('tempoCycleList');
+  if(!sec || !el) return;
+  if(!isTempo(s)){ sec.style.display = 'none'; return; }
+  if(!transactionsFullyLoaded){
+    ensureAllTransactionsLoaded().then(()=>{
+      if(currentSubscriptionId===s.id) renderTempoCycleHistory(s);
+    });
+  }
+  const list = tempoCycleTransactions(s);
+  if(list.length===0){ sec.style.display = 'none'; return; }
+  sec.style.display = 'block';
+  const MAX = 12;
+  el.innerHTML = list.slice(0, MAX).map(x=>{
+    const moved = x.items.filter(it=>it.subtotal<0).reduce((sum,it)=>sum-it.subtotal,0);
+    const layanan = x.items.filter(it=>it.subtotal>=0).length;
+    return `<div class="trx-card" style="padding:12px;margin-bottom:8px;">
+      <div class="trx-top">
+        <div>
+          <div class="trx-name" style="font-size:14px;">${fmtDate(x.lunasAt||x.tanggal)}</div>
+          <div class="kode">${escapeHTML(x.kode)}</div>
+        </div>
+        <span class="badge badge-lunas">${t('Lunas')}</span>
+      </div>
+      <div class="trx-meta">${layanan} ${currentLang==='en' ? (layanan===1?'service':'services') : t('layanan')}${moved>0 ? ` · ${t('sisa')} ${rupiah(moved)} ${t('dipindahkan ke Tempo baru')}` : ''}</div>
+      <div class="trx-total">${rupiah(x.total)}</div>
+      <div class="trx-actions">
+        <button class="btn btn-outline btn-sm" onclick="closeSubsDetail();openReceipt('${x.id}')">${t('Nota')}</button>
+      </div>
+    </div>`;
+  }).join('') + (list.length>MAX ? `<p style="font-size:12px;color:var(--ink-soft);margin:4px 0 0;">${t('Menampilkan')} ${MAX} ${t('siklus terbaru. Selebihnya ada di Riwayat Transaksi.')}</p>` : '');
 }
 /* Nomor urut 2 digit (01, 02, ...) dari tanggal tertua ke termuda. */
 function padNo(n){ return String(n).padStart(2,'0'); }

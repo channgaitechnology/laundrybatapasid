@@ -15,6 +15,8 @@ Log kronologis perbaikan, regresi, dan audit — dipindah dari README supaya pan
   muncul sebagai "Sisa Tagihan Periode Lalu" di siklus baru (detail, nota WA/PDF,
   Laporan per pelanggan, hitungan Belum Dibayar). Baru masuk omset saat dilunasi.
 - **Wajib jalankan SQL** di `docs/migrasi-database.md` (kolom `saldo_sebelumnya`).
+- Detail pelanggan Tempo kini punya daftar **Siklus Sebelumnya** (transaksi penutup siklus
+  pelanggan itu, terbaru dulu, tombol Nota membuka nota-nya).
 
 ## Autofill email/password nyasar ke kolom biasa (28 November 2026)
 

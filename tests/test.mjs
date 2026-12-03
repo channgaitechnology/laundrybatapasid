@@ -1191,7 +1191,7 @@ const result = await page.evaluate(async () => {
   await step('tutupTempoPindahSisa(): sisa belum lunas dipindah ke Tempo baru -- transaksi lama sebesar kas masuk saja, sisa jadi tagihan awal siklus baru dan baru masuk omset saat dilunasi (tidak dobel)', async () => {
     const originalConfirm = window.confirm;
     const savedSub = { dp:tempoSub.dp, saldo:tempoSub.saldoSebelumnya, sb:tempoSub.statusBayar, la:tempoSub.lunasAt, ti:tempoSub.transactionId, tt:tempoSub.tempoTotal, tc:tempoSub.tempoCount };
-    const savedTx = transactions.slice(), savedRows = fakeUsageRows, savedList = currentUsageList.slice(), savedWork = allWorkUsage.slice();
+    const savedFull = transactionsFullyLoaded, savedTx = transactions.slice(), savedRows = fakeUsageRows, savedList = currentUsageList.slice(), savedWork = allWorkUsage.slice();
     window.confirm = () => true;
     try {
       currentSubscriptionId = 'sub-tempo-1';
@@ -1223,10 +1223,21 @@ const result = await page.evaluate(async () => {
       const tx2 = transactions[transactions.length - 1];
       if (tx2.total !== 80000 || !tx2.items.some(it => it.nama === 'Sisa Tagihan Periode Sebelumnya' && it.subtotal === 30000)) throw new Error('transaksi pelunasan harus memuat baris saldo 30000, got ' + JSON.stringify(tx2));
       if (tempoSub.saldoSebelumnya !== 0) throw new Error('saldo harus direset setelah dilunasi');
+      // Daftar "Siklus Sebelumnya": dua transaksi penutup tadi harus muncul, terbaru dulu, dengan tombol Nota
+      transactionsFullyLoaded = true;
+      renderTempoCycleHistory(tempoSub);
+      if (document.getElementById('tempoCycleSection').style.display === 'none') throw new Error('bagian Siklus Sebelumnya harus tampil');
+      const kartu = document.querySelectorAll('#tempoCycleList .trx-card');
+      if (kartu.length < 2) throw new Error('harus ada >=2 siklus tercatat, got ' + kartu.length);
+      if (!document.getElementById('tempoCycleList').textContent.includes('dipindahkan ke Tempo baru')) throw new Error('siklus pertama harus menyebut sisa yang dipindahkan');
+      if (!document.querySelector('#tempoCycleList button').getAttribute('onclick').includes('openReceipt')) throw new Error('tombol Nota harus membuka openReceipt');
+      // Pelanggan Bulanan tidak boleh menampilkan bagian ini
+      renderTempoCycleHistory(bulananSub);
+      if (document.getElementById('tempoCycleSection').style.display !== 'none') throw new Error('Paket Bulanan tidak boleh menampilkan Siklus Sebelumnya');
       closeSubsDetail();
     } finally {
       window.confirm = originalConfirm;
-      transactions = savedTx; fakeUsageRows = savedRows; currentUsageList = savedList; allWorkUsage = savedWork;
+      transactions = savedTx; fakeUsageRows = savedRows; currentUsageList = savedList; allWorkUsage = savedWork; transactionsFullyLoaded = savedFull;
       tempoSub.dp = savedSub.dp; tempoSub.saldoSebelumnya = savedSub.saldo; tempoSub.statusBayar = savedSub.sb;
       tempoSub.lunasAt = savedSub.la; tempoSub.transactionId = savedSub.ti; tempoSub.tempoTotal = savedSub.tt; tempoSub.tempoCount = savedSub.tc;
     }
