@@ -6,6 +6,13 @@ Log kronologis perbaikan, regresi, dan audit — dipindah dari README supaya pan
 
 <!-- isi-dipindah-dari-README -->
 
+## Tambah DP cicilan (3 Desember 2026)
+
+- Kolom baru **Tambah Pembayaran / DP** + tombol **+ Tambah DP** di detail pelanggan
+  Paket/Tempo: angka yang diketik DITAMBAHKAN ke DP yang sudah ada, jadi tidak perlu
+  menjumlah manual. Cara lama (menimpa total) dipindah ke bagian lipat **Koreksi total
+  DP**. Ada batas atas Rp10 miliar per total DP.
+
 ## Pindahkan sisa tagihan Tempo ke siklus baru (3 Desember 2026)
 
 - Tombol baru **Tutup & Pindahkan Sisa ke Tempo Baru** di detail pelanggan Tempo

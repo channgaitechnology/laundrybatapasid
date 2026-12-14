@@ -1381,9 +1381,16 @@
     </div>
 
     <div class="row2" style="margin-top:14px;">
-      <div><label for="subsDPInput">Catat DP (Rp)</label><input autocomplete="off" id="subsDPInput" type="number" min="0" placeholder="0"></div>
-      <div style="display:flex;align-items:flex-end;"><button class="btn btn-outline btn-sm" style="width:100%;" onclick="saveSubsDP()">Simpan DP</button></div>
+      <div><label for="subsTambahDPInput">Tambah Pembayaran / DP (Rp)</label><input autocomplete="off" id="subsTambahDPInput" type="number" min="0" max="10000000000" inputmode="numeric" placeholder="0" onkeydown="if(event.key==='Enter'){event.preventDefault();tambahSubsDP();}"></div>
+      <div style="display:flex;align-items:flex-end;"><button class="btn btn-accent btn-sm" style="width:100%;margin-bottom:12px;" onclick="tambahSubsDP()">+ Tambah DP</button></div>
     </div>
+    <details style="margin-top:2px;">
+      <summary style="font-size:12.5px;color:var(--ink-soft);cursor:pointer;">Koreksi total DP (salah input)</summary>
+      <div class="row2" style="margin-top:8px;">
+        <div><label for="subsDPInput">Total DP (Rp) — angka total, bukan tambahan</label><input autocomplete="off" id="subsDPInput" type="number" min="0" max="10000000000" placeholder="0"></div>
+        <div style="display:flex;align-items:flex-end;"><button class="btn btn-outline btn-sm" style="width:100%;margin-bottom:12px;" onclick="saveSubsDP()">Simpan Total DP</button></div>
+      </div>
+    </details>
     <div class="btn-row" style="margin-top:10px;">
       <button class="btn btn-accent btn-sm" id="btnMarkLunas" onclick="markSubsLunas()">✅ Tandai Lunas</button>
       <button class="btn btn-wa btn-sm" onclick="openSubsInvoiceShare()">Kirim Nota Tagihan</button>

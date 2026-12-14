@@ -342,6 +342,7 @@ async function refreshSubsDetail(){
   document.getElementById('sumLebihBayarRow').style.display = lebihBayar>0 ? 'flex' : 'none';
   document.getElementById('sumLebihBayar').textContent = rupiah(lebihBayar);
   document.getElementById('subsDPInput').value = s.dp||0;
+  document.getElementById('subsTambahDPInput').value = '';
 
   document.getElementById('subsPayBadge').innerHTML = `<span class="badge ${lunasNow?'badge-lunas':'badge-belum'}">${lunasNow?t('LUNAS'):t('BELUM LUNAS')}</span>`;
   document.getElementById('btnMarkLunas').style.display = (tempo ? totalTagihan<=0 : s.statusBayar==='lunas') ? 'none' : 'flex';
@@ -874,10 +875,31 @@ async function deleteUsage(id){
     }
   });
 }
+/* Pembayaran bisa dicicil beberapa kali: angka yang diketik DITAMBAHKAN ke DP
+   yang sudah ada (bukan menimpa), jadi tidak perlu menjumlah manual. Untuk
+   membetulkan salah input, pakai "Koreksi total DP" (saveSubsDP). Batas atas
+   per input dan total dijaga supaya angka tidak meledak. */
+var DP_MAX = 10000000000;
+async function tambahSubsDP(){
+  const s = subscriptions.find(x=>x.id===currentSubscriptionId);
+  if(!s) return;
+  const input = document.getElementById('subsTambahDPInput');
+  const tambah = Math.round(parseFloat(input.value) || 0);
+  if(!(tambah>0)){ showToast(t('Isi jumlah pembayaran yang mau ditambahkan')); return; }
+  const dpBaru = (s.dp||0) + tambah;
+  if(dpBaru>DP_MAX){ showToast(t('Jumlah DP terlalu besar')); return; }
+  const { error } = await sb.from('subscriptions').update({ dp: dpBaru }).eq('id', s.id);
+  if(error){ showToast(t('Gagal menyimpan DP')); return; }
+  const sebelum = s.dp||0;
+  s.dp = dpBaru;
+  input.value = '';
+  showToast(`${t('DP ditambah')} ${rupiah(tambah)}: ${rupiah(sebelum)} → ${rupiah(dpBaru)}`);
+  await refreshSubsDetail();
+}
 async function saveSubsDP(){
   const s = subscriptions.find(x=>x.id===currentSubscriptionId);
   if(!s) return;
-  const dp = parseFloat(document.getElementById('subsDPInput').value) || 0;
+  const dp = Math.min(Math.max(Math.round(parseFloat(document.getElementById('subsDPInput').value) || 0), 0), DP_MAX);
   const { error } = await sb.from('subscriptions').update({ dp }).eq('id', s.id);
   if(error){ showToast(t('Gagal menyimpan DP')); return; }
   s.dp = dp;
