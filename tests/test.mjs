@@ -1188,6 +1188,34 @@ const result = await page.evaluate(async () => {
     closeSubsDetail();
   });
 
+  await step('tambahSubsDP(): pembayaran dicicil dijumlahkan otomatis (bukan menimpa); input kosong/0 ditolak; saveSubsDP() tetap menimpa sebagai koreksi', async () => {
+    const savedDp = tempoSub.dp, savedRows = fakeUsageRows, savedList = currentUsageList.slice();
+    try {
+      currentSubscriptionId = 'sub-tempo-1';
+      fakeUsageRows = [];
+      tempoSub.dp = 286000;
+      const inp = document.getElementById('subsTambahDPInput');
+      inp.value = '2000000';
+      await tambahSubsDP();
+      if (tempoSub.dp !== 2286000) throw new Error('DP harus 286000 + 2000000 = 2286000, got ' + tempoSub.dp);
+      if (inp.value !== '') throw new Error('kolom tambah DP harus dikosongkan setelah berhasil');
+      if (document.getElementById('subsDPInput').value !== '2286000') throw new Error('kolom koreksi total harus ikut menampilkan total terbaru');
+      inp.value = '0'; await tambahSubsDP();
+      inp.value = ''; await tambahSubsDP();
+      inp.value = '-500'; await tambahSubsDP();
+      if (tempoSub.dp !== 2286000) throw new Error('input 0/kosong/negatif tidak boleh mengubah DP, got ' + tempoSub.dp);
+      inp.value = '50000'; await tambahSubsDP();
+      if (tempoSub.dp !== 2336000) throw new Error('cicilan ketiga harus menjumlah jadi 2336000, got ' + tempoSub.dp);
+      document.getElementById('subsDPInput').value = '100000';
+      await saveSubsDP();
+      if (tempoSub.dp !== 100000) throw new Error('saveSubsDP() harus menimpa total (koreksi), got ' + tempoSub.dp);
+      inp.value = '99999999999'; await tambahSubsDP();
+      if (tempoSub.dp !== 100000) throw new Error('total DP melebihi batas atas harus ditolak, got ' + tempoSub.dp);
+    } finally {
+      tempoSub.dp = savedDp; fakeUsageRows = savedRows; currentUsageList = savedList;
+    }
+  });
+
   await step('tutupTempoPindahSisa(): sisa belum lunas dipindah ke Tempo baru -- transaksi lama sebesar kas masuk saja, sisa jadi tagihan awal siklus baru dan baru masuk omset saat dilunasi (tidak dobel)', async () => {
     const originalConfirm = window.confirm;
     const savedSub = { dp:tempoSub.dp, saldo:tempoSub.saldoSebelumnya, sb:tempoSub.statusBayar, la:tempoSub.lunasAt, ti:tempoSub.transactionId, tt:tempoSub.tempoTotal, tc:tempoSub.tempoCount };
