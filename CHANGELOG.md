@@ -6,6 +6,12 @@ Log kronologis perbaikan, regresi, dan audit — dipindah dari README supaya pan
 
 <!-- isi-dipindah-dari-README -->
 
+## Perbaikan app nyangkut di versi lama saat sinyal lambat (17 Desember 2026)
+
+- `sw.js`: unduhan versi terbaru yang kalah balapan dengan timeout kini ditahan
+  dengan `event.waitUntil()` sehingga selalu tuntas dan cache terisi untuk pembukaan
+  berikutnya; batas tunggu jaringan 2,5 dtk -> 5 dtk; `CACHE_NAME` v15.
+
 ## Daftar paket jadi grid dengan baterai kuota (17 Desember 2026)
 
 - Daftar Pelanggan Paket & Tempo kini berbentuk **grid** (2 kolom di HP). Tiap kotak:
