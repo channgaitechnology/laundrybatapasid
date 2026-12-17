@@ -1236,6 +1236,41 @@ const result = await page.evaluate(async () => {
     }
   });
 
+  await step('subsSisaHariInfo(): sisa hari masa aktif Paket Bulanan (hari terakhir = 0, lewat = negatif, <=3 hari = urgent) dan tampil di kotak grid', () => {
+    const c = (sel, now) => subsSisaHariInfo(sel, now);
+    const a = c('2026-12-31', '2026-12-17');
+    if (a.n !== 14 || a.text !== 'Sisa 14 hari' || a.urgent) throw new Error('14 hari salah: ' + JSON.stringify(a));
+    const b = c('2026-12-18', '2026-12-17');
+    if (b.n !== 1 || b.text !== 'Sisa 1 hari' || !b.urgent) throw new Error('1 hari salah: ' + JSON.stringify(b));
+    const d = c('2026-12-17', '2026-12-17');
+    if (d.n !== 0 || d.text !== 'Hari terakhir' || !d.urgent) throw new Error('hari terakhir salah: ' + JSON.stringify(d));
+    const e = c('2026-12-14', '2026-12-17');
+    if (e.n !== -3 || e.text !== 'Lewat 3 hari' || !e.urgent) throw new Error('lewat salah: ' + JSON.stringify(e));
+    const f = c('2027-03-01', '2027-02-27');
+    if (f.n !== 2) throw new Error('lintas akhir Februari (2027 bukan kabisat) harus 2 hari, got ' + f.n);
+    const savedSubs = subscriptions, savedUsage = allWorkUsage;
+    const savedFilter = document.getElementById('subsFilterStatus').value;
+    try {
+      document.getElementById('subsFilterStatus').value = 'semua';
+      document.getElementById('subsSearchInput').value = '';
+      document.getElementById('subsFilterTipe').value = 'semua';
+      const besok = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10);
+      subscriptions = [{ id:'h1', nama:'Hariuji', hp:'', paketNama:'Paket 30kg', hargaPaket:100000, hargaLebihKg:0, kuotaKg:30, terpakai:5, tanggalMulai:'2026-12-01', tanggalSelesai:besok, status:'aktif', statusBayar:'belum', dp:0, transactionId:null, lunasAt:null, saldoSebelumnya:0 }];
+      allWorkUsage = [];
+      renderSubscriptions();
+      const el = document.querySelector('#subscriptionList .subs-tile-days');
+      if (!el || !/^Sisa [123] hari$|^Hari terakhir$/.test(el.textContent)) throw new Error('kotak Bulanan harus menampilkan sisa hari, got: ' + (el && el.textContent));
+      if (!el.classList.contains('urgent')) throw new Error('<=3 hari harus ditandai urgent');
+      subscriptions = [tempoSub];
+      renderSubscriptions();
+      if (document.querySelector('#subscriptionList .subs-tile-days')) throw new Error('Tempo tidak punya masa aktif -> tidak boleh ada sisa hari');
+    } finally {
+      subscriptions = savedSubs; allWorkUsage = savedUsage;
+      document.getElementById('subsFilterStatus').value = savedFilter;
+      renderSubscriptions();
+    }
+  });
+
   await step('tambahSubsDP(): pembayaran dicicil dijumlahkan otomatis (bukan menimpa); input kosong/0 ditolak; saveSubsDP() tetap menimpa sebagai koreksi', async () => {
     const savedDp = tempoSub.dp, savedRows = fakeUsageRows, savedList = currentUsageList.slice();
     try {

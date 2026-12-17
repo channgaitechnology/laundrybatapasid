@@ -6,6 +6,13 @@ Log kronologis perbaikan, regresi, dan audit — dipindah dari README supaya pan
 
 <!-- isi-dipindah-dari-README -->
 
+## Sisa hari masa aktif di kotak Paket Bulanan (17 Desember 2026)
+
+- Kotak Paket Bulanan di grid menampilkan **Sisa N hari** (atau "Hari terakhir" /
+  "Lewat N hari"); tinggal <=3 hari disorot (kuning di kotak biru, merah di kotak
+  biru langit). Tempo tidak punya masa aktif jadi tidak menampilkannya. Hitungan
+  per tanggal kalender (`subsSisaHariInfo()`), bukan per jam.
+
 ## Perbaikan app nyangkut di versi lama saat sinyal lambat (17 Desember 2026)
 
 - `sw.js`: unduhan versi terbaru yang kalah balapan dengan timeout kini ditahan
