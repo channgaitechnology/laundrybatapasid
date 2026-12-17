@@ -97,6 +97,23 @@ async function loadAllUsageTotals(){
     s.tempoCount = tempoGroupKeys[s.id] ? tempoGroupKeys[s.id].size : 0;
   });
 }
+/* Sisa hari masa aktif Paket Bulanan, dihitung dari tanggal (bukan jam) supaya
+   tidak meleset karena zona waktu: selisih hari kalender antara `tanggalSelesai`
+   dan `hariIni` (keduanya 'YYYY-MM-DD'). Hari terakhir (selesai = hari ini) = 0
+   dan paket masih aktif; negatif = sudah lewat. `urgent` = tinggal <=3 hari
+   (atau sudah lewat) supaya teksnya bisa disorot. */
+function subsSisaHariInfo(tanggalSelesai, hariIni){
+  const ms = iso => Date.parse(String(iso).slice(0,10) + 'T00:00:00Z');
+  const n = Math.round((ms(tanggalSelesai) - ms(hariIni)) / 86400000);
+  if(!isFinite(n)) return { n:null, text:'', urgent:false };
+  const en = currentLang==='en';
+  let text;
+  if(n>1) text = en ? `${n} days left` : `Sisa ${n} hari`;
+  else if(n===1) text = en ? '1 day left' : 'Sisa 1 hari';
+  else if(n===0) text = en ? 'Last day' : 'Hari terakhir';
+  else text = en ? `${-n} days overdue` : `Lewat ${-n} hari`;
+  return { n, text, urgent: n<=3 };
+}
 function renderSubscriptions(){
   const filterEl = document.getElementById('subsFilterStatus');
   const filter = filterEl ? filterEl.value : 'aktif';
@@ -141,7 +158,7 @@ function renderSubscriptions(){
      kuota, jadi tempat baterainya diisi tanggal mulai ("Sejak 16 Des 2026"). */
   el.innerHTML = list.map(s=>{
     const tempo = isTempo(s);
-    let total, sisaBayar, lunas, statusText, batteryHTML, metaHTML;
+    let total, sisaBayar, lunas, statusText, batteryHTML, metaHTML, hariHTML = '';
     if(tempo){
       total = s.tempoTotal||0;
       sisaBayar = Math.max(total - (s.dp||0), 0);
@@ -162,14 +179,16 @@ function renderSubscriptions(){
       batteryHTML = `<div class="subs-battery" role="img" aria-label="${t('Kuota terpakai')} ${Math.round(pctRaw)}%">
         <div class="subs-battery-body"><div class="subs-battery-fill ${level}" style="width:${pct}%"></div><span class="subs-battery-pct">${Math.round(pctRaw)}%</span></div><div class="subs-battery-nub"></div>
       </div>`;
+      const hari = subsSisaHariInfo(s.tanggalSelesai, today);
       metaHTML = `${fmtKg(s.terpakai)}/${fmtKg(s.kuotaKg)} kg`;
+      hariHTML = hari.text ? `<span class="subs-tile-days${hari.urgent?' urgent':''}">${hari.text}</span>` : '';
     }
     return `
     <div class="subs-tile ${lunas?'lunas':'belum'}" role="button" tabindex="0" onclick="openSubsDetail('${s.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSubsDetail('${s.id}');}">
       <div class="subs-tile-name">${escapeHTML(s.nama)}</div>
       <div class="subs-tile-paket">${tempo ? t('Tempo — Bayar Nanti') : escapeHTML(s.paketNama)}</div>
       ${batteryHTML}
-      <div class="subs-tile-meta"><span>${metaHTML}</span><span class="subs-tile-status">${statusText}</span></div>
+      <div class="subs-tile-meta"><span>${metaHTML}</span><span class="subs-tile-status">${statusText}</span>${hariHTML}</div>
       <div class="subs-tile-money">${rupiah(total)}</div>
       <div class="subs-tile-sisa">${lunas || sisaBayar<=0 ? t('Lunas') + ' ✓' : t('Sisa') + ' ' + rupiah(sisaBayar)}</div>
     </div>`;

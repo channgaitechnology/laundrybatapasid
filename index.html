@@ -357,7 +357,10 @@
   .subs-tile-meta{display:flex;flex-direction:column;gap:1px;font-size:10px;line-height:1.25;color:var(--tile-soft);}
   .subs-tile-meta span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .subs-tile-status{font-weight:700;}
-  .subs-tile-money{font-weight:800;font-size:13.5px;letter-spacing:-0.3px;white-space:nowrap;}
+  .subs-tile-days{font-weight:700;}
+  .subs-tile-days.urgent{color:#FFD166;}
+  .subs-tile.lunas .subs-tile-days.urgent{color:#B42318;}
+  .subs-tile-money{font-weight:800;font-size:13.5px;letter-spacing:-0.3px;white-space:nowrap;margin-top:auto;} /* nominal rata di dasar kotak walau jumlah baris di atasnya beda */
   .subs-tile-sisa{font-size:10px;font-weight:600;color:var(--tile-soft);margin-top:-3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   @media (min-width:640px){
     .subs-grid{gap:12px;}
