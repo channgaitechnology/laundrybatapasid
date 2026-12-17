@@ -6,12 +6,18 @@ Log kronologis perbaikan, regresi, dan audit — dipindah dari README supaya pan
 
 <!-- isi-dipindah-dari-README -->
 
+## Perbaikan app nyangkut di versi lama saat sinyal lambat (17 Desember 2026)
+
+- `sw.js`: unduhan versi terbaru yang kalah balapan dengan timeout kini ditahan
+  dengan `event.waitUntil()` sehingga selalu tuntas dan cache terisi untuk pembukaan
+  berikutnya; batas tunggu jaringan 2,5 dtk -> 5 dtk; `CACHE_NAME` v15.
+
 ## Daftar paket jadi grid dengan baterai kuota (17 Desember 2026)
 
-- Daftar Pelanggan Paket & Tempo kini berbentuk **grid** (2 kolom di HP). Tiap kotak:
+- Daftar Pelanggan Paket & Tempo kini berbentuk **grid** (2 kolom di HP), **urut abjad menurut nama** (update 17 Des 2026). Tiap kotak:
   nama, jenis paket, **baterai horizontal** berisi persen kuota terpakai (hijau, kuning
-  >=80%, merah kalau lebih kuota), nominal tagihan, dan sisa bayar. **Hijau pudar** =
-  sudah lunas, **hijau cerah** = belum lunas. Tempo (tanpa kuota) menampilkan
+  >=80%, merah kalau lebih kuota), nominal tagihan, dan sisa bayar. **Biru langit** =
+  sudah lunas, **biru cerah** = belum lunas (sebelumnya hijau, diganti 17 Des 2026). Tempo (tanpa kuota) menampilkan
   "Tanpa kuota" sebagai ganti baterai. Rumus tagihan dipusatkan di `subscriptionTotalTagihan()`.
   Update 17 Des 2026: pada kotak Tempo, tulisan "Tanpa kuota" diganti "Sejak <tanggal mulai>".
 
