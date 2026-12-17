@@ -8,7 +8,7 @@ Log kronologis perbaikan, regresi, dan audit — dipindah dari README supaya pan
 
 ## Daftar paket jadi grid dengan baterai kuota (17 Desember 2026)
 
-- Daftar Pelanggan Paket & Tempo kini berbentuk **grid** (2 kolom di HP). Tiap kotak:
+- Daftar Pelanggan Paket & Tempo kini berbentuk **grid** (2 kolom di HP), **urut abjad menurut nama** (update 17 Des 2026). Tiap kotak:
   nama, jenis paket, **baterai horizontal** berisi persen kuota terpakai (hijau, kuning
   >=80%, merah kalau lebih kuota), nominal tagihan, dan sisa bayar. **Hijau pudar** =
   sudah lunas, **hijau cerah** = belum lunas. Tempo (tanpa kuota) menampilkan

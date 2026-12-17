@@ -114,7 +114,11 @@ function renderSubscriptions(){
     // Tempo tidak punya batas periode, jadi selalu dianggap aktif selama belum dihapus.
     list = list.filter(s => isTempo(s) || (s.tanggalMulai <= today && today <= s.tanggalSelesai));
   }
-  list.sort((a,b)=> (b.tanggalMulai||'').localeCompare(a.tanggalMulai||''));
+  /* Urut ABJAD menurut nama pelanggan (tidak peduli huruf besar/kecil, angka
+     diurutkan secara numerik: "Toko 2" sebelum "Toko 10"); kalau namanya sama,
+     yang periodenya paling baru di depan. */
+  list.sort((a,b)=> (a.nama||'').localeCompare(b.nama||'', 'id', { sensitivity:'base', numeric:true })
+    || (b.tanggalMulai||'').localeCompare(a.tanggalMulai||''));
 
   if(list.length===0){
     el.innerHTML = q
