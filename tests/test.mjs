@@ -1206,6 +1206,8 @@ const result = await page.evaluate(async () => {
       renderSubscriptions();
       const tiles = [...document.querySelectorAll('#subscriptionList .subs-tile')];
       if (tiles.length !== 3) throw new Error('harus ada 3 kotak grid, got ' + tiles.length);
+      const urutan = tiles.map(x => x.querySelector('.subs-tile-name').textContent);
+      if (urutan.join('|') !== 'Budi Tempo|Gridbelum|Gridlunas') throw new Error('grid harus urut abjad menurut nama, got: ' + urutan.join('|'));
       if (getComputedStyle(document.getElementById('subscriptionList')).display !== 'grid') throw new Error('daftar paket harus display:grid');
       const byName = n => tiles.find(x => x.textContent.includes(n));
       const belum = byName('Gridbelum'), lunas = byName('Gridlunas'), tempo = byName('Budi Tempo');
