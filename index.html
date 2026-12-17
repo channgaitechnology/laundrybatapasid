@@ -333,6 +333,32 @@
   .search-bar{position:relative;margin-bottom:12px;}
   .search-bar input{padding-left:36px;margin-bottom:0;}
   .search-bar svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--ink-soft);}
+  /* ---- Grid Pelanggan Paket & Tempo ---- */
+  .subs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;}
+  .subs-grid .empty{grid-column:1/-1;}
+  .subs-tile{--tile-bg:#2FD67B;--tile-border:#1FB864;--tile-ink:#052e16;--tile-soft:rgba(5,46,22,0.72);
+    background:var(--tile-bg);border:1.5px solid var(--tile-border);color:var(--tile-ink);
+    border-radius:16px;padding:11px 11px 10px;cursor:pointer;min-width:0;display:flex;flex-direction:column;gap:6px;
+    box-shadow:0 2px 8px rgba(20,108,142,0.08);transition:transform .12s;}
+  .subs-tile:active{transform:scale(0.98);}
+  .subs-tile:focus-visible{outline:3px solid var(--bubble);outline-offset:2px;}
+  .subs-tile.lunas{--tile-bg:#E4F2E9;--tile-border:#C5DECE;--tile-ink:#1F4D33;--tile-soft:rgba(31,77,51,0.68);}
+  .subs-tile-name{font-weight:700;font-size:14px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .subs-tile-paket{font-size:11.5px;color:var(--tile-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:-4px;}
+  .subs-battery{display:flex;align-items:center;height:26px;}
+  .subs-battery.none{justify-content:center;border:1.5px dashed var(--tile-soft);border-radius:8px;font-size:11.5px;color:var(--tile-soft);}
+  .subs-battery-body{position:relative;flex:1;height:100%;border:2px solid var(--tile-ink);border-radius:7px;background:rgba(255,255,255,0.55);overflow:hidden;}
+  .subs-battery-nub{width:4px;height:10px;background:var(--tile-ink);border-radius:0 3px 3px 0;margin-left:1px;}
+  .subs-battery-fill{position:absolute;left:0;top:0;bottom:0;background:#12A150;}
+  .subs-battery-fill.high{background:#F5A524;}
+  .subs-battery-fill.over{background:#E5484D;}
+  .subs-tile.lunas .subs-battery-fill{opacity:.8;}
+  .subs-battery-pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12.5px;color:#0B1F14;text-shadow:0 0 3px #fff,0 0 3px #fff;}
+  .subs-tile-meta{display:flex;justify-content:space-between;gap:6px;font-size:11px;color:var(--tile-soft);}
+  .subs-tile-meta span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .subs-tile-status{font-weight:700;flex-shrink:0;}
+  .subs-tile-money{font-weight:800;font-size:16px;letter-spacing:-0.2px;}
+  .subs-tile-sisa{font-size:11.5px;font-weight:600;color:var(--tile-soft);margin-top:-4px;}
   .trx-card{
     background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:10px;
   }
@@ -1117,7 +1143,7 @@
         </div>
       </div>
     </div>
-    <div id="subscriptionList"></div>
+    <div id="subscriptionList" class="subs-grid"></div>
   </section>
 
   <!-- ===== VIEW 6: PENGELUARAN ===== -->

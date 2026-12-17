@@ -1188,6 +1188,47 @@ const result = await page.evaluate(async () => {
     closeSubsDetail();
   });
 
+  await step('Grid Pelanggan Paket & Tempo: kotak per pelanggan, baterai kuota berisi persen, nominal tagihan, hijau pudar = lunas / hijau cerah = belum lunas', async () => {
+    const savedSubs = subscriptions, savedUsage = allWorkUsage, savedTempoTotal = tempoSub.tempoTotal, savedDp = tempoSub.dp;
+    const savedFilter = document.getElementById('subsFilterStatus').value;
+    try {
+      document.getElementById('subsFilterStatus').value = 'semua';
+      document.getElementById('subsSearchInput').value = '';
+      document.getElementById('subsFilterTipe').value = 'semua';
+      tempoSub.tempoTotal = 100000; tempoSub.dp = 100000;
+      const base = { hp:'', status:'aktif', tanggalMulai:'2026-12-01', tanggalSelesai:'2099-12-31', transactionId:null, lunasAt:null, saldoSebelumnya:0, hargaLebihKg:8000 };
+      subscriptions = [
+        { ...base, id:'g1', nama:'Gridbelum', paketNama:'Paket 30kg', hargaPaket:450000, kuotaKg:30, terpakai:15, statusBayar:'belum', dp:100000 },
+        { ...base, id:'g2', nama:'Gridlunas', paketNama:'Paket 50kg', hargaPaket:150000, kuotaKg:50, terpakai:25, statusBayar:'lunas', dp:150000 },
+        tempoSub
+      ];
+      allWorkUsage = [];
+      renderSubscriptions();
+      const tiles = [...document.querySelectorAll('#subscriptionList .subs-tile')];
+      if (tiles.length !== 3) throw new Error('harus ada 3 kotak grid, got ' + tiles.length);
+      if (getComputedStyle(document.getElementById('subscriptionList')).display !== 'grid') throw new Error('daftar paket harus display:grid');
+      const byName = n => tiles.find(x => x.textContent.includes(n));
+      const belum = byName('Gridbelum'), lunas = byName('Gridlunas'), tempo = byName('Budi Tempo');
+      if (!belum.classList.contains('belum') || !lunas.classList.contains('lunas')) throw new Error('kelas warna belum/lunas salah');
+      if (!tempo.classList.contains('lunas')) throw new Error('tempo yang tagihannya sudah tertutup DP harus hijau pudar (lunas)');
+      if (belum.querySelector('.subs-battery-pct').textContent !== '50%') throw new Error('baterai harus menulis 50%, got ' + belum.querySelector('.subs-battery-pct').textContent);
+      if (belum.querySelector('.subs-battery-fill').style.width !== '50%') throw new Error('lebar isi baterai harus 50%');
+      if (!belum.querySelector('.subs-tile-money').textContent.replace(/\s/g,'').includes('450.000')) throw new Error('nominal tagihan harus tampil: ' + belum.querySelector('.subs-tile-money').textContent);
+      if (!belum.querySelector('.subs-tile-sisa').textContent.replace(/\s/g,'').includes('350.000')) throw new Error('sisa bayar harus 350.000');
+      if (!tempo.querySelector('.subs-battery.none')) throw new Error('Tempo tidak punya kuota -> tidak boleh ada baterai');
+      const bgBelum = getComputedStyle(belum).backgroundColor, bgLunas = getComputedStyle(lunas).backgroundColor;
+      if (bgBelum === bgLunas) throw new Error('warna belum lunas dan lunas harus beda');
+      belum.click();
+      await new Promise(r => setTimeout(r, 50));
+      if (currentSubscriptionId !== 'g1') throw new Error('klik kotak harus membuka detail pelanggan, got ' + currentSubscriptionId);
+      closeSubsDetail();
+    } finally {
+      subscriptions = savedSubs; allWorkUsage = savedUsage; tempoSub.tempoTotal = savedTempoTotal; tempoSub.dp = savedDp;
+      document.getElementById('subsFilterStatus').value = savedFilter;
+      renderSubscriptions();
+    }
+  });
+
   await step('tambahSubsDP(): pembayaran dicicil dijumlahkan otomatis (bukan menimpa); input kosong/0 ditolak; saveSubsDP() tetap menimpa sebagai koreksi', async () => {
     const savedDp = tempoSub.dp, savedRows = fakeUsageRows, savedList = currentUsageList.slice();
     try {

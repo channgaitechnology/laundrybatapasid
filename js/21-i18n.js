@@ -442,6 +442,8 @@ const I18N_EN = {
   '✅ Tandai Lunas & Mulai Baru': '✅ Mark Paid & Start New Cycle',
   'Sisa Tagihan Periode Lalu': 'Previous Period Balance',
   'Siklus Sebelumnya': 'Previous Cycles',
+  'Tanpa kuota': 'No quota',
+  'Kuota terpakai': 'Quota used',
   'Isi jumlah pembayaran yang mau ditambahkan': 'Enter the payment amount to add',
   'Jumlah DP terlalu besar': 'DP amount is too large',
   'DP ditambah': 'DP added',

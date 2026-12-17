@@ -130,48 +130,44 @@ function renderSubscriptions(){
       </div>`;
     return;
   }
+  /* Tampilan GRID: tiap pelanggan satu kotak kecil supaya gampang dipindai.
+     Isi: nama, jenis paket, baterai kuota horizontal (persen di dalamnya,
+     seperti baterai HP), nominal tagihan, dan sisa bayar. Warna kotak:
+     hijau pudar = sudah lunas, hijau cerah = belum lunas. Tempo tidak punya
+     kuota, jadi tempat baterainya diisi keterangan "Tanpa kuota". */
   el.innerHTML = list.map(s=>{
-    if(isTempo(s)){
-      const belumBayar = Math.max((s.tempoTotal||0) - (s.dp||0), 0);
-      let badgeText, badgeClass;
-      if((s.tempoTotal||0)<=0){ badgeText=t('Belum Ada Transaksi'); badgeClass='badge-belum'; }
-      else if(belumBayar<=0){ badgeText=t('Lunas'); badgeClass='badge-lunas'; }
-      else { badgeText=t('Belum Lunas'); badgeClass='badge-belum'; }
-      return `
-      <div class="trx-card" onclick="openSubsDetail('${s.id}')" style="cursor:pointer;">
-        <div class="trx-top">
-          <div>
-            <div class="trx-name">${escapeHTML(s.nama)}</div>
-            <div class="kode">${t('Tempo — Bayar Nanti')}</div>
-          </div>
-          <span class="badge ${badgeClass}">${badgeText}</span>
-        </div>
-        <div class="trx-meta" style="margin-bottom:6px;">${t('Terdaftar sejak')} ${fmtDate(s.tanggalMulai)} · ${s.tempoCount||0} ${currentLang==='en' ? (s.tempoCount===1?'visit':'visits') : t('kunjungan')}</div>
-        <div class="trx-meta">${t('Belum dibayar:')} <b>${rupiah(belumBayar)}</b>${(s.dp||0)>0 ? ` · ${t('Sudah bayar')} ${rupiah(s.dp)}` : ''}</div>
+    const tempo = isTempo(s);
+    let total, sisaBayar, lunas, statusText, batteryHTML, metaHTML;
+    if(tempo){
+      total = s.tempoTotal||0;
+      sisaBayar = Math.max(total - (s.dp||0), 0);
+      lunas = total>0 && sisaBayar<=0;
+      statusText = total<=0 ? t('Belum Ada Transaksi') : (lunas ? t('Lunas') : t('Belum Lunas'));
+      batteryHTML = `<div class="subs-battery none">${t('Tanpa kuota')}</div>`;
+      metaHTML = `${s.tempoCount||0} ${currentLang==='en' ? (s.tempoCount===1?'visit':'visits') : t('kunjungan')}`;
+    } else {
+      total = subscriptionTotalTagihan(s);
+      sisaBayar = Math.max(total - (s.dp||0), 0);
+      lunas = s.statusBayar==='lunas';
+      const pctRaw = s.kuotaKg>0 ? (s.terpakai/s.kuotaKg)*100 : 0;
+      const pct = Math.min(Math.round(pctRaw), 100);
+      const overKuota = s.terpakai > s.kuotaKg;
+      const expired = s.tanggalSelesai < today;
+      statusText = expired ? t('Berakhir') : (overKuota ? t('Lebih Kuota') : t('Aktif'));
+      const level = overKuota ? 'over' : (pctRaw>=80 ? 'high' : 'ok');
+      batteryHTML = `<div class="subs-battery" role="img" aria-label="${t('Kuota terpakai')} ${Math.round(pctRaw)}%">
+        <div class="subs-battery-body"><div class="subs-battery-fill ${level}" style="width:${pct}%"></div><span class="subs-battery-pct">${Math.round(pctRaw)}%</span></div><div class="subs-battery-nub"></div>
       </div>`;
+      metaHTML = `${fmtKg(s.terpakai)}/${fmtKg(s.kuotaKg)} kg`;
     }
-    const sisa = Math.max(s.kuotaKg - s.terpakai, 0);
-    const pct = Math.min((s.terpakai/s.kuotaKg)*100, 100);
-    const overKuota = s.terpakai > s.kuotaKg;
-    const expired = s.tanggalSelesai < today;
-    let badgeText, badgeClass;
-    if(expired){ badgeText=t('Berakhir'); badgeClass='badge-belum'; }
-    else if(overKuota){ badgeText=t('Lebih Kuota'); badgeClass='badge-belum'; }
-    else { badgeText=t('Aktif'); badgeClass='badge-lunas'; }
     return `
-    <div class="trx-card" onclick="openSubsDetail('${s.id}')" style="cursor:pointer;">
-      <div class="trx-top">
-        <div>
-          <div class="trx-name">${escapeHTML(s.nama)}</div>
-          <div class="kode">${escapeHTML(s.paketNama)}</div>
-        </div>
-        <span class="badge ${badgeClass}">${badgeText}</span>
-      </div>
-      <div class="trx-meta" style="margin-bottom:6px;">${t('Periode:')} ${fmtDate(s.tanggalMulai)} – ${fmtDate(s.tanggalSelesai)} · <span style="color:${s.statusBayar==='lunas'?'var(--success)':'var(--warn)'};font-weight:700;">${s.statusBayar==='lunas'?t('Lunas'):t('Belum Lunas')}</span></div>
-      <div style="background:var(--mist);border-radius:10px;height:8px;margin:8px 0 6px;overflow:hidden;">
-        <div style="width:${pct}%;height:100%;background:${overKuota?'var(--warn)':'var(--bubble)'};"></div>
-      </div>
-      <div class="trx-meta">${fmtKg(s.terpakai)} / ${fmtKg(s.kuotaKg)} kg ${t('terpakai')} · ${t('Sisa')} ${fmtKg(sisa)} kg</div>
+    <div class="subs-tile ${lunas?'lunas':'belum'}" role="button" tabindex="0" onclick="openSubsDetail('${s.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSubsDetail('${s.id}');}">
+      <div class="subs-tile-name">${escapeHTML(s.nama)}</div>
+      <div class="subs-tile-paket">${tempo ? t('Tempo — Bayar Nanti') : escapeHTML(s.paketNama)}</div>
+      ${batteryHTML}
+      <div class="subs-tile-meta"><span>${metaHTML}</span><span class="subs-tile-status">${statusText}</span></div>
+      <div class="subs-tile-money">${rupiah(total)}</div>
+      <div class="subs-tile-sisa">${lunas || sisaBayar<=0 ? t('Lunas') + ' ✓' : t('Sisa') + ' ' + rupiah(sisaBayar)}</div>
     </div>`;
   }).join('');
 }
@@ -410,15 +406,17 @@ function padNo(n){ return String(n).padStart(2,'0'); }
    itu sendiri. Dipakai Laporan supaya tagihan yang masih berjalan (belum
    ditandai lunas, jadi belum pernah masuk tabel transactions) ikut kehitung
    di kartu "Belum Lunas". */
-function subscriptionOutstanding(s){
+function subscriptionTotalTagihan(s){
   const usage = allWorkUsage.filter(u=>u.subscriptionId===s.id);
   const terpakai = usage.filter(u=>u.type==='pemakaian').reduce((sum,u)=>sum+u.berat,0);
   const extraTotal = usage.filter(u=>u.type==='layanan_tambahan').reduce((sum,u)=>sum+u.subtotal,0);
   const excessKg = Math.max(terpakai - s.kuotaKg, 0);
   const excessRate = s.hargaLebihKg>0 ? s.hargaLebihKg : (s.kuotaKg>0 ? s.hargaPaket/s.kuotaKg : 0);
   const excessCost = Math.round(excessKg * excessRate); // bulatkan ke rupiah -- excessRate (hargaPaket/kuotaKg) bisa desimal berulang, residu floating-point bisa bikin perbandingan/total meleset sedikit
-  const totalTagihan = s.hargaPaket + excessCost + extraTotal + (s.saldoSebelumnya||0);
-  return Math.max(totalTagihan - (s.dp||0), 0);
+  return s.hargaPaket + excessCost + extraTotal + (s.saldoSebelumnya||0);
+}
+function subscriptionOutstanding(s){
+  return Math.max(subscriptionTotalTagihan(s) - (s.dp||0), 0);
 }
 /* Rincian tagihan berjalan satu pelanggan (dipakai Laporan Per Pelanggan) --
    sama seperti subscriptionOutstanding() tapi juga mengembalikan detail per
