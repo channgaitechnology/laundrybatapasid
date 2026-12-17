@@ -16,8 +16,8 @@ Log kronologis perbaikan, regresi, dan audit — dipindah dari README supaya pan
 
 - Daftar Pelanggan Paket & Tempo kini berbentuk **grid** (2 kolom di HP). Tiap kotak:
   nama, jenis paket, **baterai horizontal** berisi persen kuota terpakai (hijau, kuning
-  >=80%, merah kalau lebih kuota), nominal tagihan, dan sisa bayar. **Hijau pudar** =
-  sudah lunas, **hijau cerah** = belum lunas. Tempo (tanpa kuota) menampilkan
+  >=80%, merah kalau lebih kuota), nominal tagihan, dan sisa bayar. **Biru langit** =
+  sudah lunas, **biru cerah** = belum lunas (sebelumnya hijau, diganti 17 Des 2026). Tempo (tanpa kuota) menampilkan
   "Tanpa kuota" sebagai ganti baterai. Rumus tagihan dipusatkan di `subscriptionTotalTagihan()`.
 
 ## Tambah DP cicilan (3 Desember 2026)
