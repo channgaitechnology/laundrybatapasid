@@ -19,6 +19,7 @@ Log kronologis perbaikan, regresi, dan audit — dipindah dari README supaya pan
   >=80%, merah kalau lebih kuota), nominal tagihan, dan sisa bayar. **Biru langit** =
   sudah lunas, **biru cerah** = belum lunas (sebelumnya hijau, diganti 17 Des 2026). Tempo (tanpa kuota) menampilkan
   "Tanpa kuota" sebagai ganti baterai. Rumus tagihan dipusatkan di `subscriptionTotalTagihan()`.
+  Update 17 Des 2026: pada kotak Tempo, tulisan "Tanpa kuota" diganti "Sejak <tanggal mulai>".
 
 ## Tambah DP cicilan (3 Desember 2026)
 

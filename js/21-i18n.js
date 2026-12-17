@@ -416,6 +416,7 @@ const I18N_EN = {
   'yang sedang aktif': 'currently active',
   'Klik "+ Pelanggan" untuk mendaftarkan pelanggan paket atau tempo baru.': 'Tap "+ Customer" to register a new package or pay-later customer.',
   'Terdaftar sejak': 'Registered since',
+  'Sejak': 'Since',
   'kunjungan tercatat': 'visits logged',
   'Belum dibayar:': 'Unpaid:',
   'Sudah bayar': 'Paid',

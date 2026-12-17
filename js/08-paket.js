@@ -138,7 +138,7 @@ function renderSubscriptions(){
      Isi: nama, jenis paket, baterai kuota horizontal (persen di dalamnya,
      seperti baterai HP), nominal tagihan, dan sisa bayar. Warna kotak:
      biru langit = sudah lunas, biru cerah = belum lunas. Tempo tidak punya
-     kuota, jadi tempat baterainya diisi keterangan "Tanpa kuota". */
+     kuota, jadi tempat baterainya diisi tanggal mulai ("Sejak 16 Des 2026"). */
   el.innerHTML = list.map(s=>{
     const tempo = isTempo(s);
     let total, sisaBayar, lunas, statusText, batteryHTML, metaHTML;
@@ -147,7 +147,7 @@ function renderSubscriptions(){
       sisaBayar = Math.max(total - (s.dp||0), 0);
       lunas = total>0 && sisaBayar<=0;
       statusText = total<=0 ? t('Belum Ada Transaksi') : (lunas ? t('Lunas') : t('Belum Lunas'));
-      batteryHTML = `<div class="subs-battery none">${t('Tanpa kuota')}</div>`;
+      batteryHTML = `<div class="subs-battery none">${t('Sejak')} ${fmtDate(s.tanggalMulai)}</div>`;
       metaHTML = `${s.tempoCount||0} ${currentLang==='en' ? (s.tempoCount===1?'visit':'visits') : t('kunjungan')}`;
     } else {
       total = subscriptionTotalTagihan(s);
