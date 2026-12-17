@@ -40,13 +40,13 @@
  * di index.html, SESUAIKAN APP_SHELL / CDN_ASSETS di bawah dan NAIKKAN
  * CACHE_NAME.
  */
-const CACHE_NAME = 'laundry-batapas-v14';
+const CACHE_NAME = 'laundry-batapas-v15';
 /* Cache CDN terpisah: isinya pustaka dengan versi dipin, tidak perlu ikut
    dibuang tiap CACHE_NAME dinaikkan (hemat unduhan ulang ~600 KB). Naikkan
    suffix-nya HANYA kalau URL pustaka di index.html berubah. */
 const CDN_CACHE = 'laundry-batapas-cdn-v1';
 const KEEP_CACHES = [CACHE_NAME, CDN_CACHE];
-const NETWORK_TIMEOUT_MS = 2500;
+const NETWORK_TIMEOUT_MS = 5000;
 
 const APP_SHELL = [
   './',
@@ -149,7 +149,7 @@ async function matchOffline(cache, req) {
   return null;
 }
 
-async function handleSameOrigin(req) {
+async function handleSameOrigin(event, req) {
   const cache = await caches.open(CACHE_NAME);
   /* cache:'reload' memaksa fetch ini benar-benar tembus ke jaringan (skip
      HTTP cache milik browser/WebView sendiri), bukan cuma mengandalkan
@@ -164,7 +164,12 @@ async function handleSameOrigin(req) {
     if (res.ok) cache.put(req, res.clone()).catch(() => {});
     return res;
   });
-  networkPromise.catch(() => {}); // cegah "unhandled rejection" kalau kalah balapan
+  /* waitUntil: kalau timeout kalah dan salinan lama yang disajikan, unduhan versi
+     terbaru TETAP dituntaskan (browser tidak mematikan service worker sebelum
+     selesai) supaya cache terisi dan pembukaan berikutnya sudah versi baru.
+     Tanpa ini, di sinyal lambat unduhan bisa terputus dan app nyangkut di
+     versi lama berkali-kali (kejadian nyata 17 Des 2026, sinyal ~58 KB/s). */
+  event.waitUntil(networkPromise.catch(() => {}));
 
   let timer;
   const timeout = new Promise((_, reject) => {
@@ -207,7 +212,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin === self.location.origin) {
     if (url.pathname.startsWith('/.netlify/')) return;
-    event.respondWith(handleSameOrigin(req));
+    event.respondWith(handleSameOrigin(event, req));
     return;
   }
   if (CDN_HOSTS.includes(url.hostname)) {
