@@ -1188,7 +1188,7 @@ const result = await page.evaluate(async () => {
     closeSubsDetail();
   });
 
-  await step('Grid Pelanggan Paket & Tempo: kotak per pelanggan, baterai kuota berisi persen, nominal tagihan, hijau pudar = lunas / hijau cerah = belum lunas', async () => {
+  await step('Grid Pelanggan Paket & Tempo: kotak per pelanggan, baterai kuota berisi persen, nominal tagihan, biru langit = lunas / biru cerah = belum lunas', async () => {
     const savedSubs = subscriptions, savedUsage = allWorkUsage, savedTempoTotal = tempoSub.tempoTotal, savedDp = tempoSub.dp;
     const savedFilter = document.getElementById('subsFilterStatus').value;
     try {
@@ -1210,7 +1210,7 @@ const result = await page.evaluate(async () => {
       const byName = n => tiles.find(x => x.textContent.includes(n));
       const belum = byName('Gridbelum'), lunas = byName('Gridlunas'), tempo = byName('Budi Tempo');
       if (!belum.classList.contains('belum') || !lunas.classList.contains('lunas')) throw new Error('kelas warna belum/lunas salah');
-      if (!tempo.classList.contains('lunas')) throw new Error('tempo yang tagihannya sudah tertutup DP harus hijau pudar (lunas)');
+      if (!tempo.classList.contains('lunas')) throw new Error('tempo yang tagihannya sudah tertutup DP harus biru langit (lunas)');
       if (belum.querySelector('.subs-battery-pct').textContent !== '50%') throw new Error('baterai harus menulis 50%, got ' + belum.querySelector('.subs-battery-pct').textContent);
       if (belum.querySelector('.subs-battery-fill').style.width !== '50%') throw new Error('lebar isi baterai harus 50%');
       if (!belum.querySelector('.subs-tile-money').textContent.replace(/\s/g,'').includes('450.000')) throw new Error('nominal tagihan harus tampil: ' + belum.querySelector('.subs-tile-money').textContent);

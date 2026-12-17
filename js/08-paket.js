@@ -133,7 +133,7 @@ function renderSubscriptions(){
   /* Tampilan GRID: tiap pelanggan satu kotak kecil supaya gampang dipindai.
      Isi: nama, jenis paket, baterai kuota horizontal (persen di dalamnya,
      seperti baterai HP), nominal tagihan, dan sisa bayar. Warna kotak:
-     hijau pudar = sudah lunas, hijau cerah = belum lunas. Tempo tidak punya
+     biru langit = sudah lunas, biru cerah = belum lunas. Tempo tidak punya
      kuota, jadi tempat baterainya diisi keterangan "Tanpa kuota". */
   el.innerHTML = list.map(s=>{
     const tempo = isTempo(s);
