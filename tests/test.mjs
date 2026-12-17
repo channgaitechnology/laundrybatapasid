@@ -1216,6 +1216,9 @@ const result = await page.evaluate(async () => {
       if (!belum.querySelector('.subs-tile-money').textContent.replace(/\s/g,'').includes('450.000')) throw new Error('nominal tagihan harus tampil: ' + belum.querySelector('.subs-tile-money').textContent);
       if (!belum.querySelector('.subs-tile-sisa').textContent.replace(/\s/g,'').includes('350.000')) throw new Error('sisa bayar harus 350.000');
       if (!tempo.querySelector('.subs-battery.none')) throw new Error('Tempo tidak punya kuota -> tidak boleh ada baterai');
+      const sejak = tempo.querySelector('.subs-battery.none').textContent;
+      if (!sejak.startsWith('Sejak ') || !sejak.includes('2026')) throw new Error('Tempo harus menampilkan "Sejak <tanggal mulai>" sebagai ganti baterai, got: ' + sejak);
+      if (tempo.textContent.includes('Tanpa kuota')) throw new Error('tulisan Tanpa kuota harus sudah diganti');
       const bgBelum = getComputedStyle(belum).backgroundColor, bgLunas = getComputedStyle(lunas).backgroundColor;
       if (bgBelum === bgLunas) throw new Error('warna belum lunas dan lunas harus beda');
       belum.click();
