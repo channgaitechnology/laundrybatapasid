@@ -1225,6 +1225,11 @@ const result = await page.evaluate(async () => {
       if (tempo.textContent.includes('Tanpa kuota')) throw new Error('tulisan Tanpa kuota harus sudah diganti');
       const bgBelum = getComputedStyle(belum).backgroundColor, bgLunas = getComputedStyle(lunas).backgroundColor;
       if (bgBelum === bgLunas) throw new Error('warna belum lunas dan lunas harus beda');
+      if (typeof tempoSejakTanggal !== 'function' || tempoSejakTanggal({ lunasAt:'2026-12-10', tanggalMulai:'2026-01-05' }) !== '2026-12-10' || tempoSejakTanggal({ lunasAt:null, tanggalMulai:'2026-01-05' }) !== '2026-01-05') throw new Error('tempoSejakTanggal harus pakai tanggal penutupan siklus (lunasAt), fallback tanggal daftar');
+      const savedLunasAt = tempoSub.lunasAt; tempoSub.lunasAt = '2026-12-10'; renderSubscriptions();
+      const sejak2 = [...document.querySelectorAll('#subscriptionList .subs-tile')].find(x => x.textContent.includes('Budi Tempo')).querySelector('.subs-battery.none').textContent;
+      tempoSub.lunasAt = savedLunasAt;
+      if (!sejak2.includes('10') || !/des|dec/i.test(sejak2)) throw new Error('Sejak harus mengikuti tanggal siklus baru (10 Des), got: ' + sejak2);
       belum.click();
       await new Promise(r => setTimeout(r, 50));
       if (currentSubscriptionId !== 'g1') throw new Error('klik kotak harus membuka detail pelanggan, got ' + currentSubscriptionId);
