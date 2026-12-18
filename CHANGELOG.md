@@ -6,6 +6,14 @@ Log kronologis perbaikan, regresi, dan audit — dipindah dari README supaya pan
 
 <!-- isi-dipindah-dari-README -->
 
+## "Sejak" Tempo dihitung dari siklus baru (18 Desember 2026)
+
+- Kotak Tempo kini menulis **Sejak <tanggal siklus yang sedang berjalan>**, yaitu
+  tanggal siklus sebelumnya ditutup/dilunasi ("Tandai Lunas & Mulai Baru" atau
+  "Tutup & Pindahkan Sisa"), bukan tanggal pertama kali pelanggan terdaftar.
+  Belum pernah ditutup -> tetap tanggal daftar. Di detail tertulis "Siklus ini
+  sejak ...". Tidak ada perubahan database (memakai kolom `lunas_at` yang sudah ada).
+
 ## Sisa hari masa aktif di kotak Paket Bulanan (17 Desember 2026)
 
 - Kotak Paket Bulanan di grid menampilkan **Sisa N hari** (atau "Hari terakhir" /

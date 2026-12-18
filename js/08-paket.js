@@ -102,6 +102,11 @@ async function loadAllUsageTotals(){
    dan `hariIni` (keduanya 'YYYY-MM-DD'). Hari terakhir (selesai = hari ini) = 0
    dan paket masih aktif; negatif = sudah lewat. `urgent` = tinggal <=3 hari
    (atau sudah lewat) supaya teksnya bisa disorot. */
+/* Tanggal awal siklus Tempo yang sedang berjalan: kalau siklus sebelumnya sudah
+   ditutup/dilunasi, siklus baru dihitung sejak tanggal penutupan itu (lunas_at
+   di-set saat "Tandai Lunas & Mulai Baru" / "Tutup & Pindahkan Sisa"), bukan
+   sejak pertama kali pelanggan terdaftar. Belum pernah ditutup -> tanggal daftar. */
+function tempoSejakTanggal(s){ return s.lunasAt || s.tanggalMulai; }
 function subsSisaHariInfo(tanggalSelesai, hariIni){
   const ms = iso => Date.parse(String(iso).slice(0,10) + 'T00:00:00Z');
   const n = Math.round((ms(tanggalSelesai) - ms(hariIni)) / 86400000);
@@ -164,7 +169,7 @@ function renderSubscriptions(){
       sisaBayar = Math.max(total - (s.dp||0), 0);
       lunas = total>0 && sisaBayar<=0;
       statusText = total<=0 ? t('Belum Ada Transaksi') : (lunas ? t('Lunas') : t('Belum Lunas'));
-      batteryHTML = `<div class="subs-battery none">${t('Sejak')} ${fmtDate(s.tanggalMulai)}</div>`;
+      batteryHTML = `<div class="subs-battery none">${t('Sejak')} ${fmtDate(tempoSejakTanggal(s))}</div>`;
       metaHTML = `${s.tempoCount||0} ${currentLang==='en' ? (s.tempoCount===1?'visit':'visits') : t('kunjungan')}`;
     } else {
       total = subscriptionTotalTagihan(s);
@@ -341,7 +346,7 @@ async function refreshSubsDetail(){
     const kunjunganCount = groupExtrasIntoTransactions(extraList).length;
     document.getElementById('subsTempoKunjungan').textContent = kunjunganCount;
     document.getElementById('subsTempoBelum').textContent = rupiah(sisaBayar);
-    document.getElementById('subsDetailPeriode').textContent = `${t('Terdaftar sejak')} ${fmtDate(s.tanggalMulai)} · ${kunjunganCount} ${t('kunjungan tercatat')}`;
+    document.getElementById('subsDetailPeriode').textContent = `${s.lunasAt ? t('Siklus ini sejak') : t('Terdaftar sejak')} ${fmtDate(tempoSejakTanggal(s))} · ${kunjunganCount} ${t('kunjungan tercatat')}`;
   } else {
     document.getElementById('subsDetailPeriode').textContent = `${t('Periode:')} ${fmtDate(s.tanggalMulai)} – ${fmtDate(s.tanggalSelesai)}`;
     document.getElementById('subsDetailKuota').textContent = `${fmtKg(s.kuotaKg)} kg`;
