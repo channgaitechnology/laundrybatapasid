@@ -119,7 +119,7 @@ async function getUnduhanEntry(id){
 }
 function fmtUnduhanDate(ts){
   const d = new Date(ts);
-  return d.toLocaleDateString('id-ID', { day:'2-digit', month:'short', year:'numeric' }) + ' ' + d.toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit' });
+  return d.toLocaleDateString(dateLocale(), { day:'2-digit', month:'short', year:'numeric' }) + ' ' + d.toLocaleTimeString(dateLocale(), { hour:'2-digit', minute:'2-digit' });
 }
 var unduhanPreview = null;
 function closeUnduhanPreview(){

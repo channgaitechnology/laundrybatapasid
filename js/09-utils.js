@@ -11,10 +11,13 @@ function rupiahRingkas(n){
   if(n>=1000) return Math.round(n/1000) + 'rb';
   return String(n);
 }
+/* Locale tanggal mengikuti bahasa tampilan: nama bulan tidak boleh Indonesia
+   ('Des') saat app diset English ('Dec'). Angka uang tetap id-ID (Rp1.000). */
+function dateLocale(){ return currentLang==='en' ? 'en-GB' : 'id-ID'; }
 function fmtDate(iso){
   if(!iso) return '-';
   const d = new Date(iso+'T00:00:00');
-  return d.toLocaleDateString('id-ID', { day:'2-digit', month:'short', year:'numeric' });
+  return d.toLocaleDateString(dateLocale(), { day:'2-digit', month:'short', year:'numeric' });
 }
 /* Konversi object Date (hasil operasi LOKAL seperti setDate()/new Date(y,m,d))
    ke string YYYY-MM-DD dari komponen Y/M/D LOKAL -- BUKAN toISOString()

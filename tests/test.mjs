@@ -1241,6 +1241,23 @@ const result = await page.evaluate(async () => {
     }
   });
 
+  await step('Tombol tutup detail paket melayang di dasar (sticky) & tanggal mengikuti bahasa (EN: Dec, ID: Des)', () => {
+    const modal = document.querySelector('#subsDetailModal .modal');
+    const btn = modal.querySelector('.modal-close-float');
+    if (!btn) throw new Error('tombol tutup melayang tidak ada');
+    if (btn !== modal.lastElementChild) throw new Error('tombol tutup harus elemen terakhir di .modal supaya sticky di dasar');
+    if (getComputedStyle(btn).position !== 'sticky') throw new Error('tombol tutup harus position:sticky, got ' + getComputedStyle(btn).position);
+    if (modal.querySelectorAll('.modal-close').length !== 1) throw new Error('hanya boleh satu tombol tutup di modal detail paket');
+    if (typeof dateLocale !== 'function') throw new Error('dateLocale() tidak ada');
+    const saved = currentLang;
+    try {
+      currentLang = 'en';
+      if (!/Dec/.test(fmtDate('2026-12-14')) || /Des/.test(fmtDate('2026-12-14'))) throw new Error('EN harus Dec, got ' + fmtDate('2026-12-14'));
+      currentLang = 'id';
+      if (!/Des/.test(fmtDate('2026-12-14'))) throw new Error('ID harus Des, got ' + fmtDate('2026-12-14'));
+    } finally { currentLang = saved; }
+  });
+
   await step('subsSisaHariInfo(): sisa hari masa aktif Paket Bulanan (hari terakhir = 0, lewat = negatif, <=3 hari = urgent) dan tampil di kotak grid', () => {
     const c = (sel, now) => subsSisaHariInfo(sel, now);
     const a = c('2026-12-31', '2026-12-17');

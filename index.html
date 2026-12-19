@@ -446,6 +446,10 @@
     width:100%;max-width:520px;max-height:88vh;overflow-y:auto;
   }
   .modal h3{margin:0 0 14px;}
+  /* Tombol tutup melayang di dasar jendela (sticky di dalam .modal yang bisa di-scroll):
+     selalu terlihat & mudah dijangkau jempol, tak perlu scroll ke atas. */
+  .modal-close.modal-close-float{position:sticky;bottom:6px;display:block;margin:10px 0 0 auto;float:none;width:52px;height:52px;border-radius:50%;
+    background:#1A73E8;color:#fff;font-size:20px;line-height:1;border:none;box-shadow:0 4px 14px rgba(13,36,48,.35);z-index:5;}
   .modal-close{float:right;background:var(--mist);border:none;border-radius:10px;width:40px;height:40px;color:var(--ink-soft);font-size:16px;}
 
   .toast{
@@ -1336,7 +1340,6 @@
 <!-- Subscription detail modal -->
 <div class="modal-bg" id="subsDetailModal">
   <div class="modal">
-    <button class="modal-close" onclick="closeSubsDetail()" aria-label="Tutup">✕</button>
     <h3 id="subsDetailTitle">Detail Paket</h3>
     <p id="subsDetailPeriode" style="font-size:12.5px;color:var(--ink-soft);margin-top:-10px;margin-bottom:10px;">-</p>
     <div class="btn-row owner-only" style="margin-bottom:14px;">
@@ -1442,6 +1445,7 @@
       <h2 style="font-size:14px;">Siklus Sebelumnya</h2>
       <div id="tempoCycleList"></div>
     </div>
+    <button class="modal-close modal-close-float" onclick="closeSubsDetail()" aria-label="Tutup">✕</button>
   </div>
 </div>
 
