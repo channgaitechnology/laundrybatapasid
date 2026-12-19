@@ -6,6 +6,17 @@ Log kronologis perbaikan, regresi, dan audit — dipindah dari README supaya pan
 
 <!-- isi-dipindah-dari-README -->
 
+## Tombol tutup melayang & rapikan bahasa English (19 Desember 2026)
+
+- Detail paket: tombol ✕ sekarang bulat, **melayang di dasar jendela** (sticky),
+  selalu terlihat saat scroll dan gampang dijangkau jempol; tombol ✕ di atas dihapus.
+- Mode English: tanggal memakai bulan Inggris ("14 Dec 2026", bukan "14 Des 2026")
+  lewat `dateLocale()`; tombol Kirim via WhatsApp/Cetak/Simpan sebagai Gambar, form
+  Tambah DP, teks Pengeluaran, nama bulan, dan sebagian besar teks Tutorial
+  diterjemahkan.
+- Belum diterjemahkan (sengaja): halaman promosi di layar login (Fitur Unggulan)
+  dan panel Admin platform -- masih Bahasa Indonesia.
+
 ## "Sejak" Tempo dihitung dari siklus baru (18 Desember 2026)
 
 - Kotak Tempo kini menulis **Sejak <tanggal siklus yang sedang berjalan>**, yaitu

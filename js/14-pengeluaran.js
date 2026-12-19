@@ -664,7 +664,7 @@ function renderExpenseCategoryMonthly(){
   const monthly = (expenseMonthlyByCategory(visibleExpenses(), year)[kat]) || new Array(12).fill(0);
   const sum = monthly.reduce((a,b)=>a+b,0);
   out.innerHTML = monthly.map((v,i)=>`
-    <div class="item-line"><span>${EXP_BULAN_ID[i]} ${escapeHTML(String(year))}</span><span style="${v===0?'color:var(--ink-soft);':''}">${rupiah(v)}</span></div>
+    <div class="item-line"><span>${t(EXP_BULAN_ID[i])} ${escapeHTML(String(year))}</span><span style="${v===0?'color:var(--ink-soft);':''}">${rupiah(v)}</span></div>
   `).join('') + `<div class="total-line"><span>${t('Total')} ${escapeHTML(kat)} ${escapeHTML(String(year))}</span><span>${rupiah(sum)}</span></div>`;
 }
 /* Bagian "Rekap per Kategori" (+ rincian per bulan untuk periode Tahunan)
@@ -711,7 +711,7 @@ function pdfExpenseCategorySection(doc, y, list, total, range, onlyMonthly){
       arr.forEach((v,i)=>{
         if(v===0) return;
         ensure(5);
-        doc.text(EXP_BULAN_ID[i], 20, y);
+        doc.text(t(EXP_BULAN_ID[i]), 20, y);
         doc.text(rupiah(v), 196, y, { align:'right' });
         y += 4.8;
       });
