@@ -6,6 +6,24 @@ Log kronologis perbaikan, regresi, dan audit — dipindah dari README supaya pan
 
 <!-- isi-dipindah-dari-README -->
 
+## Tombol + biru muda & rapikan tab Pengeluaran (21 Desember 2026)
+
+- Tab Pengeluaran: tombol **+ biru muda** melayang (beda dari hijau Transaksi dan biru tua ✕).
+  Ditekan -> membuka halaman Catat dari atas dan fokus ke Nama Barang / Jasa
+  (`fabNewExpense()`). Kalau sedang mode Edit, mode edit dibatalkan dulu supaya formulir
+  kosong; isian biasa yang belum disimpan tidak dihapus. Tersembunyi di tab lain.
+- Menu halaman Pengeluaran dirapikan: rel ikon kecil yang melayang di kiri layar (menyempitkan
+  form, teks terpotong) diganti **bilah tab horizontal di atas** dengan lima tombol sama lebar:
+  Catat, Riwayat, Per Kategori, Per Bulan, Per Toko. Form kini memakai lebar penuh.
+- Nama tidak lagi ganda: tombol di form jadi **Kelola Kategori** dan **Katalog Barang**
+  (dulu "Kategori" sama dengan menu rekap Kategori). Kotak hasil hitung diberi label
+  **Jumlah (Qty × Harga)** dan jarak dari kolom Kategori.
+- Kartu Periode (Riwayat/Per Kategori/Per Toko) langsung memperbarui daftar begitu jenis
+  periode, hari, bulan, atau tahun diganti; tombol "Tampilkan" dihapus.
+- Teks daftar kosong tidak lagi menyuruh mengisi "form atas", tapi "lewat halaman Catat".
+- `CACHE_NAME` sw.js -> v17. Cek keamanan DoS: murni tampilan sisi browser, tanpa endpoint,
+  input, upload, atau query baru, jadi tidak ada celah baru.
+
 ## Tombol + melayang di Detail Paket & tab Transaksi/Riwayat (21 Desember 2026)
 
 - Detail Paket (Paket Bulanan & Tempo): tombol **+** hijau melayang (sticky) tepat di

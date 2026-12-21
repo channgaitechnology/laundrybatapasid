@@ -205,6 +205,20 @@ function setExpenseEditUI(on){
   document.getElementById('expCancelBtn').style.display = on ? 'block' : 'none';
   document.getElementById('expEditBanner').style.display = on ? 'block' : 'none';
 }
+/* Tombol + melayang (biru muda) di tab Pengeluaran: buka halaman Catat dari atas dan fokus
+   ke Nama Barang / Jasa. Kalau sedang mode Edit, keluar dari mode edit dulu supaya yang
+   terbuka formulir kosong, bukan data pengeluaran lama. Isian biasa yang belum disimpan
+   TIDAK dihapus. */
+function fabNewExpense(){
+  if(editingExpenseId){
+    cancelExpenseEdit();
+    showToast(t('Edit dibatalkan'));
+  }
+  showExpenseTab('catat');
+  window.scrollTo(0,0);
+  const el = document.getElementById('expNama');
+  if(el) el.focus();
+}
 function cancelExpenseEdit(){
   editingExpenseId = null;
   clearExpenseForm();
@@ -413,7 +427,7 @@ function renderExpenseList(){
     el.innerHTML = `<div class="empty">
       <svg class="bubble-icon" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="21" stroke="#146C8E" stroke-width="2" opacity="0.4"/></svg>
       <h3>${t('Belum ada pengeluaran periode ini')}</h3>
-      <p>${t('Catat pengeluaran seperti listrik, gaji, atau sabun di form atas.')}</p>
+      <p>${t('Catat pengeluaran seperti listrik, gaji, atau sabun lewat halaman Catat.')}</p>
     </div>`;
   } else {
     el.innerHTML = listAsc.slice().reverse().map(e=>`

@@ -1300,11 +1300,13 @@ const result = await page.evaluate(async () => {
       if (f.right > window.innerWidth || f.left < 0) throw new Error('tombol + harus di dalam lebar layar');
       switchTab('riwayat');
       if (!fab.classList.contains('show')) throw new Error('harus tampil di tab Riwayat');
-      for (const tab of ['laporan', 'paket', 'pengeluaran', 'papan']) {
+      for (const tab of ['laporan', 'paket', 'papan']) {
         switchTab(tab);
         if (fab.classList.contains('show') || document.body.classList.contains('fab-on')) throw new Error('harus tersembunyi di tab ' + tab);
         if (getComputedStyle(fab).display !== 'none') throw new Error('display harus none di tab ' + tab);
       }
+      switchTab('pengeluaran');
+      if (fab.classList.contains('show') || getComputedStyle(fab).display !== 'none') throw new Error('tombol hijau Transaksi harus tersembunyi di tab Pengeluaran');
       switchTab('riwayat');
       editingTransactionId = 'trx-edit-dummy';
       fabNewTransaction();
@@ -1314,6 +1316,90 @@ const result = await page.evaluate(async () => {
     } finally {
       editingTransactionId = savedEditing;
       switchTab(savedTab);
+    }
+  });
+
+  await step('Pengeluaran: bilah tab horizontal (bukan rel fixed) selebar penuh, tombol Kelola Kategori beda dari tab Per Kategori, kartu Periode otomatis memperbarui tanpa tombol Tampilkan', () => {
+    const view = document.getElementById('view-pengeluaran');
+    const rail = view.querySelector('.exp-rail');
+    if (getComputedStyle(rail).position === 'fixed') throw new Error('bilah tab tidak boleh lagi position:fixed (menyempitkan form)');
+    const btns = [...rail.querySelectorAll('.exp-rail-btn')];
+    if (btns.length !== 5) throw new Error('harus 5 tombol tab, got ' + btns.length);
+    const labels = btns.map(b => b.textContent.replace(/\s+/g, ' ').trim());
+    if (!labels.some(l => l.includes('Per Kategori')) || !labels.some(l => l.includes('Per Bulan')) || !labels.some(l => l.includes('Per Toko'))) throw new Error('label tab harus Per Kategori/Per Bulan/Per Toko: ' + labels.join(' | '));
+    const top = btns.map(b => Math.round(b.getBoundingClientRect().top));
+    if (new Set(top).size !== 1) throw new Error('kelima tab harus satu baris sejajar: ' + top.join(','));
+    const saved = expenses;
+    try {
+      showExpenseTab('catat');
+      const card = view.querySelector('.exp-panel[data-sub="catat"] .card').getBoundingClientRect();
+      const railR = rail.getBoundingClientRect();
+      if (card.left > railR.left + 2) throw new Error('kartu form harus selebar bilah tab (tidak digeser ke kanan oleh rel), card.left=' + card.left + ' rail.left=' + railR.left);
+      const acts = [...view.querySelectorAll('.exp-form-actions button')].map(b => b.textContent.trim());
+      if (acts.length !== 2 || !acts[0].includes('Kelola Kategori') || !acts[1].includes('Katalog Barang')) throw new Error('tombol di atas form harus Kelola Kategori & Katalog Barang: ' + acts.join(' | '));
+      const jum = view.querySelector('.exp-jumlah');
+      if (!jum || !jum.textContent.includes('Qty')) throw new Error('kotak Jumlah harus menjelaskan Qty x Harga');
+      if (view.innerHTML.includes('>Tampilkan</button>')) throw new Error('tombol Tampilkan di kartu Periode harus dihapus (otomatis memperbarui)');
+      // ganti periode -> daftar langsung ikut berubah tanpa menekan tombol apa pun
+      expenses = [
+        { id:'p1', tanggal:'2026-08-05', nama:'Gas A', qty:1, satuan:'pcs', harga:20000, jumlah:20000, kategori:'Gas', catatan:'', toko:'', outletId:null },
+        { id:'p2', tanggal:'2026-09-05', nama:'Gas B', qty:1, satuan:'pcs', harga:30000, jumlah:30000, kategori:'Gas', catatan:'', toko:'', outletId:null },
+      ];
+      showExpenseTab('riwayat');
+      document.getElementById('expPeriodeType').value = 'bulanan';
+      toggleExpPeriodeFields();
+      const bln = document.getElementById('expBulan');
+      bln.value = '2026-08'; bln.dispatchEvent(new Event('change', { bubbles:true }));
+      if (document.getElementById('expStCount').textContent !== '1' || !document.getElementById('expenseList').textContent.includes('Gas A')) throw new Error('mengganti bulan harus langsung menampilkan Agustus saja');
+      bln.value = '2026-09'; bln.dispatchEvent(new Event('change', { bubbles:true }));
+      if (!document.getElementById('expenseList').textContent.includes('Gas B') || document.getElementById('expenseList').textContent.includes('Gas A')) throw new Error('mengganti bulan harus langsung menampilkan September saja');
+      document.getElementById('expTahun').value = '2026';
+      const typ = document.getElementById('expPeriodeType');
+      typ.value = 'tahunan'; typ.dispatchEvent(new Event('change', { bubbles:true }));
+      if (document.getElementById('expStCount').textContent !== '2') throw new Error('ganti ke Per Tahun harus langsung menghitung 2 catatan, got ' + document.getElementById('expStCount').textContent);
+      if (!document.getElementById('expPeriodCard').textContent.includes('Pilih Tahun')) throw new Error('kolom tahun harus tampil');
+    } finally {
+      expenses = saved;
+      document.getElementById('expPeriodeType').value = 'bulanan'; toggleExpPeriodeFields();
+      showExpenseTab('catat');
+    }
+  });
+
+  await step('Tombol + biru muda di tab Pengeluaran: tampil hanya di tab Pengeluaran, warna beda dari hijau Transaksi, fixed di atas tabbar, dan fabNewExpense() membuka Catat dengan formulir kosong', () => {
+    const fab = document.getElementById('fabNewExp'), fabTrx = document.getElementById('fabNewTrx');
+    if (!fab) throw new Error('tombol + Pengeluaran tidak ada');
+    const savedTab = currentTabName, savedEditing = editingExpenseId, saved = expenses;
+    try {
+      switchTab('pengeluaran');
+      if (!fab.classList.contains('show') || !document.body.classList.contains('fab-on')) throw new Error('harus tampil di tab Pengeluaran');
+      if (fabTrx.classList.contains('show')) throw new Error('tombol hijau Transaksi harus tersembunyi di tab Pengeluaran');
+      if (getComputedStyle(fab).position !== 'fixed') throw new Error('harus position:fixed');
+      const cFab = getComputedStyle(fab).backgroundColor;
+      fabTrx.classList.add('show'); const cTrx = getComputedStyle(fabTrx).backgroundColor; fabTrx.classList.remove('show');
+      if (cFab === cTrx) throw new Error('warna tombol Pengeluaran harus beda dari tombol Transaksi, sama-sama ' + cFab);
+      const m = cFab.match(/\d+/g).map(Number);
+      if (!(m[2] > m[0] && m[2] >= 200 && m[1] >= 140)) throw new Error('warna harus biru muda (B tinggi, G sedang-tinggi), got ' + cFab);
+      const f = fab.getBoundingClientRect(), tb = document.querySelector('.tabbar').getBoundingClientRect();
+      if (f.bottom > tb.top) throw new Error('tombol + tidak boleh menutupi tabbar');
+      for (const tab of ['baru', 'riwayat', 'laporan', 'paket', 'papan']) {
+        switchTab(tab);
+        if (fab.classList.contains('show') || getComputedStyle(fab).display !== 'none') throw new Error('tombol Pengeluaran harus tersembunyi di tab ' + tab);
+      }
+      switchTab('pengeluaran');
+      expenses = [{ id:'fe1', tanggal:'2026-08-01', nama:'Gas', qty:1, satuan:'pcs', harga:20000, jumlah:20000, kategori:'Gas', catatan:'', toko:'', outletId:null }];
+      showExpenseTab('riwayat');
+      editExpense('fe1');
+      if (editingExpenseId !== 'fe1') throw new Error('prasyarat: harus dalam mode edit');
+      showExpenseTab('riwayat');
+      fabNewExpense();
+      if (editingExpenseId !== null) throw new Error('mode edit harus dibatalkan');
+      if (document.getElementById('expNama').value !== '') throw new Error('formulir harus kosong setelah keluar dari mode edit');
+      const panel = document.querySelector('#view-pengeluaran .exp-panel[data-sub="catat"]');
+      if (!panel.classList.contains('active')) throw new Error('harus membuka halaman Catat');
+      if (document.activeElement.id !== 'expNama') throw new Error('harus fokus ke Nama Barang, got ' + document.activeElement.id);
+    } finally {
+      cancelExpenseEdit(); editingExpenseId = savedEditing; expenses = saved;
+      showExpenseTab('catat'); switchTab(savedTab);
     }
   });
 
@@ -3835,7 +3921,7 @@ const result = await page.evaluate(async () => {
     } finally { expenses = saved; renderExpenseList(); }
   });
 
-  await step('Pengeluaran: halaman terpisah dengan rel tab kiri (Catat/Riwayat/Kategori/Bulanan/Toko), kartu Periode hanya di halaman yang butuh, rekap per toko', () => {
+  await step('Pengeluaran: halaman terpisah dengan bilah tab di atas (Catat/Riwayat/Per Kategori/Per Bulan/Per Toko), kartu Periode hanya di halaman yang butuh, rekap per toko', () => {
     const saved = expenses;
     try {
       const vis = (sub) => document.querySelector('#view-pengeluaran .exp-panel[data-sub="' + sub + '"]').classList.contains('active');
