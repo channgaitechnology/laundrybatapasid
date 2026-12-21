@@ -16,6 +16,11 @@ function switchTab(name){
       try{ bar.scrollTo({ left: tabBtn.offsetLeft - (bar.clientWidth - tabBtn.offsetWidth)/2, behavior:'smooth' }); }catch(e){}
     }
   }
+  // Tombol + melayang (Transaksi Baru) hanya di tab Transaksi & Riwayat.
+  const fabNew = document.getElementById('fabNewTrx');
+  const fabOn = (name==='baru' || name==='riwayat');
+  if(fabNew) fabNew.classList.toggle('show', fabOn);
+  document.body.classList.toggle('fab-on', fabOn);
   if(name==='riwayat') renderHistory();
   if(name==='laporan'){ renderReport(); renderLabaRugi(); renderPeringkatPelanggan(); }
   if(name==='paket') renderSubscriptions();
@@ -31,6 +36,17 @@ function switchTab(name){
     const inNamaEl = document.getElementById('inNama');
     if(inNamaEl) inNamaEl.focus();
   }
+}
+/* Tombol + melayang di tab Transaksi & Riwayat: mulai transaksi baru. Dari Riwayat -> pindah
+   ke tab Transaksi (switchTab('baru') sudah menggulir ke atas & fokus Nama Pelanggan).
+   Kalau form sedang mode Edit, keluar dari mode edit dulu supaya yang terbuka formulir
+   kosong -- bukan data transaksi lama. Draf biasa (belum disimpan) TIDAK dihapus. */
+function fabNewTransaction(){
+  if(editingTransactionId){
+    resetTransactionForm();
+    showToast(t('Edit dibatalkan'));
+  }
+  switchTab('baru');
 }
 /* Navigasi form transaksi baru pakai tombol Enter (keyboard HP/eksternal)
    supaya kasir bisa isi berurutan tanpa ketuk tiap kolom satu-satu. */

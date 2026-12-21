@@ -302,6 +302,19 @@ async function openSubsDetail(id){
   document.getElementById('subsDetailModal').classList.add('show');
 }
 function closeSubsDetail(){ document.getElementById('subsDetailModal').classList.remove('show'); }
+/* Tombol + melayang di Detail Paket: lompat ke formulir pencatatan laundry masuk lalu
+   langsung fokus ke kolom pertamanya. Paket Bulanan -> kolom Berat (kg); Tempo (bagian
+   kg disembunyikan) -> kolom Nama Layanan. Cuma menggulir & fokus, tidak menyimpan apa pun. */
+function scrollToUsageEntry(){
+  const kgSection = document.getElementById('subsUsageKgSection');
+  const isTempo = !kgSection || kgSection.style.display === 'none';
+  const section = isTempo ? document.getElementById('extraSectionHeading') : kgSection;
+  const field = document.getElementById(isTempo ? 'extraLayanan' : 'usageBerat');
+  if(section) section.scrollIntoView({ behavior:'smooth', block:'start' });
+  if(field){
+    try{ field.focus({ preventScroll:true }); }catch(e){ field.focus(); }
+  }
+}
 async function refreshSubsDetail(){
   const s = subscriptions.find(x=>x.id===currentSubscriptionId);
   if(!s) return;
