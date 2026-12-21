@@ -129,6 +129,12 @@ const I18N_EN = {
   'Bagikan': 'Share',
   'Tutup': 'Close',
   'Transaksi Baru': 'New Transaction',
+  'Per Kategori': 'By Category',
+  'Per Bulan': 'By Month',
+  'Per Toko': 'By Store',
+  'Kelola Kategori': 'Manage Categories',
+  'Katalog Barang': 'Item Catalog',
+  'Jumlah (Qty × Harga)': 'Amount (Qty × Price)',
   'Berbagi file tidak didukung browser ini -- file diunduh ulang ke folder Download sebagai gantinya.': "Sharing isn't supported on this browser -- the file was downloaded to your Downloads folder instead.",
 
   /* ---------- Tab bar ---------- */
@@ -673,7 +679,7 @@ const I18N_EN = {
   'Pengeluaran dikembalikan': 'Expense restored',
   'Lengkapi periode dulu': 'Please complete the period first',
   'Belum ada pengeluaran periode ini': 'No expenses in this period yet',
-  'Catat pengeluaran seperti listrik, gaji, atau sabun di form atas.': 'Log expenses like electricity, wages, or detergent using the form above.',
+  'Catat pengeluaran seperti listrik, gaji, atau sabun lewat halaman Catat.': 'Log expenses like electricity, wages, or detergent on the Record page.',
   'Tidak ada pengeluaran pada periode ini.': 'No expenses in this period.',
   'Laporan Rincian Pengeluaran': 'Detailed Expense Report',
   'Nama Barang/Jasa': 'Item/Service Name',

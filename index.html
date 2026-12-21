@@ -232,17 +232,22 @@
   .exp-kat-detail[open]>summary>span:first-child>span:first-child{display:inline-block;transform:rotate(90deg);}
   @keyframes expFlash{0%,60%{box-shadow:0 0 0 3px var(--sun);background:#FFF6E0;}100%{box-shadow:none;}}
   .trx-card.exp-flash{animation:expFlash 2.6s ease-out;}
-  /* Rel tab dikunci (fixed) di tepi kiri layar/kolom aplikasi, tetap terlihat
-     saat halaman di-scroll; konten diberi margin kiri sebesar lebar rel. */
-  #view-pengeluaran{animation:none;} /* transform di animasi .view akan merusak position:fixed */
+  /* Menu halaman Pengeluaran: bilah tab horizontal di ATAS halaman, lima tombol sama lebar
+     (ikon + nama jelas). Dulu berupa rel kecil melayang (fixed) di tepi kiri layar yang
+     menyempitkan form dan memotong teks; sekarang form memakai lebar penuh. Nama kelas
+     .exp-rail/.exp-rail-btn dipertahankan karena dipakai showExpenseTab() dan tes. */
   .exp-layout{display:block;}
-  .exp-rail{position:fixed;z-index:15;top:50%;transform:translateY(-50%);left:3px;width:42px;display:flex;flex-direction:column;gap:6px;}
-  .exp-rail-btn{display:flex;flex-direction:column;align-items:center;gap:1px;width:42px;padding:6px 0 4px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink-soft);cursor:pointer;font-family:inherit;box-shadow:0 2px 8px rgba(13,79,104,0.12);}
-  .exp-rail-btn span{font-size:18px;line-height:1.1;}
-  .exp-rail-btn small{font-size:9px;font-weight:600;}
+  .exp-rail{display:flex;flex-direction:row;gap:6px;margin:0 0 12px;}
+  .exp-rail-btn{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 2px 7px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink-soft);cursor:pointer;font-family:inherit;box-shadow:0 2px 6px rgba(13,79,104,0.08);}
+  .exp-rail-btn span{font-size:19px;line-height:1.1;}
+  .exp-rail-btn small{font-size:11px;font-weight:600;line-height:1.15;text-align:center;}
   .exp-rail-btn.active{background:var(--suds);border-color:var(--suds);color:#fff;}
-  /* margin kiri hanya sebesar yang masih dibutuhkan agar konten tidak tertutup rel: di layar lebar kolom sudah jauh dari tepi, jadi 0 */
-  .exp-main{margin-left:max(0px,calc(36px - max(0px,(100vw - 520px)/2)));min-width:0;}
+  .exp-main{min-width:0;}
+  /* Kotak "Jumlah" (Qty x Harga) di form Catat: dibuat jelas sebagai hasil hitung otomatis,
+     bukan judul bagian, dan diberi jarak dari kolom Kategori di bawahnya. */
+  .total-line.exp-jumlah{background:var(--mist);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:12px 0 4px;font-size:15px;}
+  .exp-form-actions{display:flex;gap:8px;margin:2px 0 6px;}
+  .exp-form-actions .btn{flex:1;width:auto;padding:8px 6px;font-size:12.5px;}
   .exp-panel{display:none;}
   .exp-panel.active{display:block;}
   .suggest-item:last-child{border-bottom:none;}
@@ -465,6 +470,8 @@
     right:max(16px,calc((100vw - min(94vw,1400px))/2 + 16px));bottom:calc(84px + env(safe-area-inset-bottom));
     background:var(--success);color:#fff;border:none;padding:0;cursor:pointer;box-shadow:0 6px 18px rgba(13,36,48,.35);}
   .fab-new-trx.show{display:flex;}
+  /* Tombol + di tab Pengeluaran: biru muda, supaya beda dari hijau (Transaksi) dan biru tua (✕). */
+  .fab-new-trx.fab-new-exp{background:#1AA7EC;}
   .fab-new-trx:active,.modal-fab-add:active{transform:scale(.94);}
   /* Beri ruang di dasar halaman supaya tombol + tidak menutupi tombol Simpan terakhir. */
   body.fab-on main{padding-bottom:110px;}
@@ -796,7 +803,6 @@
     main{max-width:min(94vw,1400px);}
     .appbar{max-width:min(94vw,1400px);margin:0 auto;}
     .tabbar{max-width:min(94vw,1400px);margin:0 auto;border-radius:16px 16px 0 0;}
-    .exp-main{margin-left:max(0px,calc(36px - max(0px,(100vw - min(94vw,1400px))/2)));}
   }
   @media (min-width:640px){
     /* .settings-grid/.notes-grid sengaja TIDAK ikut ditambah kolom di sini --
@@ -1189,19 +1195,17 @@
       <nav class="exp-rail" role="tablist" aria-label="Halaman Pengeluaran">
         <button type="button" class="exp-rail-btn" data-sub="catat" role="tab" onclick="showExpenseTab('catat')"><span>✏️</span><small>Catat</small></button>
         <button type="button" class="exp-rail-btn" data-sub="riwayat" role="tab" onclick="showExpenseTab('riwayat')"><span>🧾</span><small>Riwayat</small></button>
-        <button type="button" class="exp-rail-btn" data-sub="kategori" role="tab" onclick="showExpenseTab('kategori')"><span>🏷️</span><small>Kategori</small></button>
-        <button type="button" class="exp-rail-btn" data-sub="bulanan" role="tab" onclick="showExpenseTab('bulanan')"><span>📅</span><small>Bulanan</small></button>
-        <button type="button" class="exp-rail-btn" data-sub="toko" role="tab" onclick="showExpenseTab('toko')"><span>🏪</span><small>Toko</small></button>
+        <button type="button" class="exp-rail-btn" data-sub="kategori" role="tab" onclick="showExpenseTab('kategori')"><span>🏷️</span><small>Per Kategori</small></button>
+        <button type="button" class="exp-rail-btn" data-sub="bulanan" role="tab" onclick="showExpenseTab('bulanan')"><span>📅</span><small>Per Bulan</small></button>
+        <button type="button" class="exp-rail-btn" data-sub="toko" role="tab" onclick="showExpenseTab('toko')"><span>🏪</span><small>Per Toko</small></button>
       </nav>
       <div class="exp-main">
     <div class="exp-panel" data-sub="catat">
     <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;">
-        <h2 style="margin:0;" id="expFormTitle">Catat Pengeluaran</h2>
-        <div style="display:flex;gap:6px;">
-          <button type="button" class="btn btn-ghost btn-sm" style="width:auto;padding:6px 12px;" onclick="openExpenseCategories()">🏷️ Kategori</button>
-          <button type="button" class="btn btn-ghost btn-sm" style="width:auto;padding:6px 12px;" onclick="openExpenseCatalog()">📋 Katalog</button>
-        </div>
+      <h2 style="margin:0 0 8px;" id="expFormTitle">Catat Pengeluaran</h2>
+      <div class="exp-form-actions">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="openExpenseCategories()">🏷️ Kelola Kategori</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="openExpenseCatalog()">📋 Katalog Barang</button>
       </div>
       <div id="expEditBanner" style="display:none;background:#FFF6E0;border:1px solid #F0D58A;border-radius:10px;padding:8px 10px;font-size:12.5px;margin:6px 0;">✏️ Sedang mengedit pengeluaran — ubah lalu tekan <b>Simpan Perubahan</b>.</div>
       <label for="expTanggal">Tanggal</label>
@@ -1233,7 +1237,7 @@
       </div>
       <label for="expHarga">Harga / Satuan (Rp)</label>
       <input autocomplete="off" id="expHarga" type="number" min="0" placeholder="cth. 30000" oninput="updateExpenseSubtotalPreview()">
-      <div class="total-line"><span>Jumlah</span><span id="expJumlahPreview">Rp0</span></div>
+      <div class="total-line exp-jumlah"><span>Jumlah (Qty × Harga)</span><span id="expJumlahPreview">Rp0</span></div>
 
       <label for="expKategori">Kategori</label>
       <div style="position:relative;">
@@ -1256,15 +1260,14 @@
     </div>
     <div class="card" id="expPeriodCard">
       <label for="expPeriodeType">Jenis Periode</label>
-      <select id="expPeriodeType" onchange="toggleExpPeriodeFields()">
+      <select id="expPeriodeType" onchange="toggleExpPeriodeFields();renderExpenseList()">
         <option value="bulanan">Per Bulan</option>
         <option value="harian">Per Hari</option>
         <option value="tahunan">Per Tahun</option>
       </select>
-      <div id="expHariField" style="display:none;"><label for="expHari">Pilih Tanggal</label><input autocomplete="off" id="expHari" type="date"></div>
-      <div id="expBulanField"><label for="expBulan">Pilih Bulan</label><input autocomplete="off" id="expBulan" type="month"></div>
-      <div id="expTahunField" style="display:none;"><label for="expTahun">Pilih Tahun</label><input autocomplete="off" id="expTahun" type="number" min="2000" max="2100" placeholder="cth. 2026"></div>
-      <button class="btn btn-outline btn-sm" style="width:100%;margin-top:8px;" onclick="renderExpenseList()">Tampilkan</button>
+      <div id="expHariField" style="display:none;"><label for="expHari">Pilih Tanggal</label><input autocomplete="off" id="expHari" type="date" onchange="renderExpenseList()"></div>
+      <div id="expBulanField"><label for="expBulan">Pilih Bulan</label><input autocomplete="off" id="expBulan" type="month" onchange="renderExpenseList()"></div>
+      <div id="expTahunField" style="display:none;"><label for="expTahun">Pilih Tahun</label><input autocomplete="off" id="expTahun" type="number" min="2000" max="2100" placeholder="cth. 2026" onchange="renderExpenseList()"></div>
 
       <div class="stat-grid" style="margin-top:10px;">
         <div class="stat-card warn"><div class="label">Total Pengeluaran</div><div class="value" id="expStTotal">Rp0</div></div>
@@ -1470,6 +1473,8 @@
 </div>
 
 <button type="button" class="fab-new-trx" id="fabNewTrx" onclick="fabNewTransaction()" aria-label="Transaksi Baru" title="Transaksi Baru"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+
+<button type="button" class="fab-new-trx fab-new-exp" id="fabNewExp" onclick="fabNewExpense()" aria-label="Catat Pengeluaran" title="Catat Pengeluaran"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
 
 <div class="tabbar">
   <button class="tab active" data-tab="baru" onclick="switchTab('baru')">

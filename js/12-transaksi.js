@@ -16,11 +16,15 @@ function switchTab(name){
       try{ bar.scrollTo({ left: tabBtn.offsetLeft - (bar.clientWidth - tabBtn.offsetWidth)/2, behavior:'smooth' }); }catch(e){}
     }
   }
-  // Tombol + melayang (Transaksi Baru) hanya di tab Transaksi & Riwayat.
+  // Tombol + melayang: hijau (Transaksi Baru) hanya di tab Transaksi & Riwayat,
+  // biru muda (Catat Pengeluaran) hanya di tab Pengeluaran. Tab lain tanpa tombol.
   const fabNew = document.getElementById('fabNewTrx');
+  const fabExp = document.getElementById('fabNewExp');
   const fabOn = (name==='baru' || name==='riwayat');
+  const fabExpOn = (name==='pengeluaran');
   if(fabNew) fabNew.classList.toggle('show', fabOn);
-  document.body.classList.toggle('fab-on', fabOn);
+  if(fabExp) fabExp.classList.toggle('show', fabExpOn);
+  document.body.classList.toggle('fab-on', fabOn || fabExpOn);
   if(name==='riwayat') renderHistory();
   if(name==='laporan'){ renderReport(); renderLabaRugi(); renderPeringkatPelanggan(); }
   if(name==='paket') renderSubscriptions();
