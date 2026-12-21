@@ -1396,7 +1396,7 @@ const result = await page.evaluate(async () => {
       if (document.getElementById('expNama').value !== '') throw new Error('formulir harus kosong setelah keluar dari mode edit');
       const panel = document.querySelector('#view-pengeluaran .exp-panel[data-sub="catat"]');
       if (!panel.classList.contains('active')) throw new Error('harus membuka halaman Catat');
-      if (document.activeElement.id !== 'expNama') throw new Error('harus fokus ke Nama Barang, got ' + document.activeElement.id);
+      if (document.activeElement.id !== 'expTanggal') throw new Error('harus fokus ke kolom Tanggal, got ' + document.activeElement.id);
     } finally {
       cancelExpenseEdit(); editingExpenseId = savedEditing; expenses = saved;
       showExpenseTab('catat'); switchTab(savedTab);

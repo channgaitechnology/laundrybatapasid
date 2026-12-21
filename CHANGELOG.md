@@ -9,7 +9,7 @@ Log kronologis perbaikan, regresi, dan audit — dipindah dari README supaya pan
 ## Tombol + biru muda & rapikan tab Pengeluaran (21 Desember 2026)
 
 - Tab Pengeluaran: tombol **+ biru muda** melayang (beda dari hijau Transaksi dan biru tua ✕).
-  Ditekan -> membuka halaman Catat dari atas dan fokus ke Nama Barang / Jasa
+  Ditekan -> membuka halaman Catat dari atas dan fokus ke kolom **Tanggal**
   (`fabNewExpense()`). Kalau sedang mode Edit, mode edit dibatalkan dulu supaya formulir
   kosong; isian biasa yang belum disimpan tidak dihapus. Tersembunyi di tab lain.
 - Menu halaman Pengeluaran dirapikan: rel ikon kecil yang melayang di kiri layar (menyempitkan

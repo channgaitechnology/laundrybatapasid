@@ -206,7 +206,7 @@ function setExpenseEditUI(on){
   document.getElementById('expEditBanner').style.display = on ? 'block' : 'none';
 }
 /* Tombol + melayang (biru muda) di tab Pengeluaran: buka halaman Catat dari atas dan fokus
-   ke Nama Barang / Jasa. Kalau sedang mode Edit, keluar dari mode edit dulu supaya yang
+   ke kolom Tanggal (kolom pertama form). Kalau sedang mode Edit, keluar dari mode edit dulu supaya yang
    terbuka formulir kosong, bukan data pengeluaran lama. Isian biasa yang belum disimpan
    TIDAK dihapus. */
 function fabNewExpense(){
@@ -216,7 +216,7 @@ function fabNewExpense(){
   }
   showExpenseTab('catat');
   window.scrollTo(0,0);
-  const el = document.getElementById('expNama');
+  const el = document.getElementById('expTanggal');
   if(el) el.focus();
 }
 function cancelExpenseEdit(){
