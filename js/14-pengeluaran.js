@@ -205,10 +205,13 @@ function setExpenseEditUI(on){
   document.getElementById('expCancelBtn').style.display = on ? 'block' : 'none';
   document.getElementById('expEditBanner').style.display = on ? 'block' : 'none';
 }
-/* Tombol + melayang (biru muda) di tab Pengeluaran: buka halaman Catat dari atas dan fokus
-   ke kolom Tanggal (kolom pertama form). Kalau sedang mode Edit, keluar dari mode edit dulu supaya yang
-   terbuka formulir kosong, bukan data pengeluaran lama. Isian biasa yang belum disimpan
-   TIDAK dihapus. */
+/* Tombol + melayang (biru muda) di tab Pengeluaran: buka halaman Catat dari atas, fokus ke
+   kolom Tanggal (kolom pertama form), dan langsung munculkan kalender pilih tanggal lewat
+   showPicker() -- jadi kasir tidak perlu mengetuk kolom tanggal lagi. showPicker() hanya
+   boleh dipanggil dari klik/ketukan user; kalau browser menolak (atau belum mendukung),
+   fokus saja sudah cukup, jadi galatnya sengaja diabaikan. Kalau sedang mode Edit, keluar
+   dari mode edit dulu supaya yang terbuka formulir kosong, bukan data pengeluaran lama.
+   Isian biasa yang belum disimpan TIDAK dihapus. */
 function fabNewExpense(){
   if(editingExpenseId){
     cancelExpenseEdit();
@@ -217,7 +220,10 @@ function fabNewExpense(){
   showExpenseTab('catat');
   window.scrollTo(0,0);
   const el = document.getElementById('expTanggal');
-  if(el) el.focus();
+  if(el){
+    el.focus();
+    try{ if(typeof el.showPicker === 'function') el.showPicker(); }catch(e){}
+  }
 }
 function cancelExpenseEdit(){
   editingExpenseId = null;

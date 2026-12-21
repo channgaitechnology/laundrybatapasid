@@ -10,7 +10,8 @@ Log kronologis perbaikan, regresi, dan audit — dipindah dari README supaya pan
 
 - Tab Pengeluaran: tombol **+ biru muda** melayang (beda dari hijau Transaksi dan biru tua ✕).
   Ditekan -> membuka halaman Catat dari atas dan fokus ke kolom **Tanggal**
-  (`fabNewExpense()`). Kalau sedang mode Edit, mode edit dibatalkan dulu supaya formulir
+  dan **langsung memunculkan kalender pilih tanggal** (`showPicker()`), jadi tidak perlu
+  mengetuk kolom tanggal lagi (`fabNewExpense()`). Kalau sedang mode Edit, mode edit dibatalkan dulu supaya formulir
   kosong; isian biasa yang belum disimpan tidak dihapus. Tersembunyi di tab lain.
 - Menu halaman Pengeluaran dirapikan: rel ikon kecil yang melayang di kiri layar (menyempitkan
   form, teks terpotong) diganti **bilah tab horizontal di atas** dengan lima tombol sama lebar:

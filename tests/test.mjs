@@ -1391,7 +1391,11 @@ const result = await page.evaluate(async () => {
       editExpense('fe1');
       if (editingExpenseId !== 'fe1') throw new Error('prasyarat: harus dalam mode edit');
       showExpenseTab('riwayat');
-      fabNewExpense();
+      const tglEl = document.getElementById('expTanggal');
+      let pickerCalls = 0;
+      tglEl.showPicker = () => { pickerCalls++; };
+      try { fabNewExpense(); } finally { delete tglEl.showPicker; }
+      if (pickerCalls !== 1) throw new Error('kalender tanggal harus langsung dibuka lewat showPicker() tepat 1x, got ' + pickerCalls);
       if (editingExpenseId !== null) throw new Error('mode edit harus dibatalkan');
       if (document.getElementById('expNama').value !== '') throw new Error('formulir harus kosong setelah keluar dari mode edit');
       const panel = document.querySelector('#view-pengeluaran .exp-panel[data-sub="catat"]');
