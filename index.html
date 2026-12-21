@@ -451,6 +451,23 @@
   .modal-close.modal-close-float{position:sticky;bottom:6px;display:block;margin:10px 0 0 auto;float:none;width:52px;height:52px;border-radius:50%;
     background:#1A73E8;color:#fff;font-size:20px;line-height:1;border:none;box-shadow:0 4px 14px rgba(13,36,48,.35);z-index:5;}
   .modal-close{float:right;background:var(--mist);border:none;border-radius:10px;width:40px;height:40px;color:var(--ink-soft);font-size:16px;}
+  /* Tombol + melayang di Detail Paket (Paket Bulanan & Tempo): lompat ke formulir catat
+     laundry masuk. Sticky juga, bertumpuk tepat di atas tombol ✕ (✕ bottom:6px + tinggi 52px
+     + jarak 10px = 68px), jadi keduanya selalu terlihat di HP maupun desktop. */
+  .modal-fab-add{position:sticky;bottom:68px;display:flex;align-items:center;justify-content:center;margin:10px 0 0 auto;width:52px;height:52px;border-radius:50%;
+    background:var(--success);color:#fff;border:none;padding:0;cursor:pointer;box-shadow:0 4px 14px rgba(13,36,48,.35);z-index:5;}
+  .modal-fab-add svg,.fab-new-trx svg{width:26px;height:26px;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round;}
+  /* Tombol + melayang di tab Transaksi & Riwayat: mulai transaksi baru. Sengaja satu tombol
+     global di luar <section class="view"> (bukan di dalamnya): animasi .view memakai transform,
+     yang membuat anak position:fixed ikut bergeser relatif ke section, bukan ke layar.
+     Posisi kanan mengikuti lebar app (sama dengan tepi kanan .tabbar) di HP maupun desktop. */
+  .fab-new-trx{position:fixed;z-index:40;display:none;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;
+    right:max(16px,calc((100vw - min(94vw,1400px))/2 + 16px));bottom:calc(84px + env(safe-area-inset-bottom));
+    background:var(--success);color:#fff;border:none;padding:0;cursor:pointer;box-shadow:0 6px 18px rgba(13,36,48,.35);}
+  .fab-new-trx.show{display:flex;}
+  .fab-new-trx:active,.modal-fab-add:active{transform:scale(.94);}
+  /* Beri ruang di dasar halaman supaya tombol + tidak menutupi tombol Simpan terakhir. */
+  body.fab-on main{padding-bottom:110px;}
 
   .toast{
     position:fixed;bottom:92px;left:50%;transform:translateX(-50%) translateY(20px);
@@ -763,6 +780,8 @@
     .modal{max-height:94vh;max-width:min(94vw,640px);border-radius:16px;}
     .modal-bg{align-items:center;}
     .toast{bottom:64px;}
+    .fab-new-trx{width:48px;height:48px;bottom:calc(60px + env(safe-area-inset-bottom));}
+    body.fab-on main{padding-bottom:100px;}
     #authScreen{padding:14px 16px 40px;}
     .auth-card{padding:16px 20px;}
     .auth-card .logo-wrap img{width:64px!important;height:64px!important;}
@@ -1445,9 +1464,12 @@
       <h2 style="font-size:14px;">Siklus Sebelumnya</h2>
       <div id="tempoCycleList"></div>
     </div>
+    <button type="button" class="modal-fab-add" id="subsFabAdd" onclick="scrollToUsageEntry()" aria-label="Catat Laundry Masuk" title="Catat Laundry Masuk"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
     <button class="modal-close modal-close-float" onclick="closeSubsDetail()" aria-label="Tutup">✕</button>
   </div>
 </div>
+
+<button type="button" class="fab-new-trx" id="fabNewTrx" onclick="fabNewTransaction()" aria-label="Transaksi Baru" title="Transaksi Baru"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
 
 <div class="tabbar">
   <button class="tab active" data-tab="baru" onclick="switchTab('baru')">

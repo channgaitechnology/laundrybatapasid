@@ -128,6 +128,7 @@ const I18N_EN = {
   'File tidak ditemukan': 'File not found',
   'Bagikan': 'Share',
   'Tutup': 'Close',
+  'Transaksi Baru': 'New Transaction',
   'Berbagi file tidak didukung browser ini -- file diunduh ulang ke folder Download sebagai gantinya.': "Sharing isn't supported on this browser -- the file was downloaded to your Downloads folder instead.",
 
   /* ---------- Tab bar ---------- */

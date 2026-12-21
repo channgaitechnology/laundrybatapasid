@@ -1258,6 +1258,65 @@ const result = await page.evaluate(async () => {
     } finally { currentLang = saved; }
   });
 
+  await step('Tombol + melayang di Detail Paket: sticky di atas tombol ✕, tidak tumpang tindih, dan lompat+fokus ke kolom yang tepat (Bulanan: Berat, Tempo: Nama Layanan)', () => {
+    const modalBg = document.getElementById('subsDetailModal');
+    const modal = modalBg.querySelector('.modal');
+    const add = document.getElementById('subsFabAdd');
+    const close = modal.querySelector('.modal-close-float');
+    if (!add) throw new Error('tombol + melayang tidak ada');
+    if (getComputedStyle(add).position !== 'sticky') throw new Error('tombol + harus position:sticky, got ' + getComputedStyle(add).position);
+    if (add.nextElementSibling !== close || close !== modal.lastElementChild) throw new Error('urutan harus: tombol + lalu tombol ✕ sebagai elemen terakhir');
+    if (modal.querySelectorAll('.modal-close').length !== 1) throw new Error('tombol + tidak boleh memakai class modal-close');
+    const kg = document.getElementById('subsUsageKgSection');
+    const savedDisplay = kg.style.display;
+    modalBg.classList.add('show');
+    try {
+      const a = add.getBoundingClientRect(), c = close.getBoundingClientRect();
+      if (a.width < 40 || a.bottom > c.top) throw new Error('tombol + harus di atas ✕ tanpa tumpang tindih, + bottom=' + a.bottom + ' ✕ top=' + c.top);
+      if (a.bottom > window.innerHeight || a.top < 0) throw new Error('tombol + harus terlihat di dalam layar');
+      kg.style.display = 'block';
+      scrollToUsageEntry();
+      if (document.activeElement.id !== 'usageBerat') throw new Error('Paket Bulanan harus fokus ke kolom Berat, got ' + document.activeElement.id);
+      kg.style.display = 'none';
+      scrollToUsageEntry();
+      if (document.activeElement.id !== 'extraLayanan') throw new Error('Tempo harus fokus ke kolom Nama Layanan, got ' + document.activeElement.id);
+      document.activeElement.blur();
+    } finally {
+      kg.style.display = savedDisplay;
+      modalBg.classList.remove('show');
+    }
+  });
+
+  await step('Tombol + melayang Transaksi Baru: tampil hanya di tab Transaksi & Riwayat, fixed di atas tabbar, dan fabNewTransaction() membuka formulir kosong', () => {
+    const fab = document.getElementById('fabNewTrx');
+    if (!fab) throw new Error('tombol + melayang tab Transaksi tidak ada');
+    const savedTab = currentTabName, savedEditing = editingTransactionId;
+    try {
+      switchTab('baru');
+      if (!fab.classList.contains('show') || !document.body.classList.contains('fab-on')) throw new Error('harus tampil di tab Transaksi');
+      if (getComputedStyle(fab).position !== 'fixed') throw new Error('harus position:fixed, got ' + getComputedStyle(fab).position);
+      const f = fab.getBoundingClientRect(), tb = document.querySelector('.tabbar').getBoundingClientRect();
+      if (f.bottom > tb.top) throw new Error('tombol + tidak boleh menutupi tabbar, fab bottom=' + f.bottom + ' tabbar top=' + tb.top);
+      if (f.right > window.innerWidth || f.left < 0) throw new Error('tombol + harus di dalam lebar layar');
+      switchTab('riwayat');
+      if (!fab.classList.contains('show')) throw new Error('harus tampil di tab Riwayat');
+      for (const tab of ['laporan', 'paket', 'pengeluaran', 'papan']) {
+        switchTab(tab);
+        if (fab.classList.contains('show') || document.body.classList.contains('fab-on')) throw new Error('harus tersembunyi di tab ' + tab);
+        if (getComputedStyle(fab).display !== 'none') throw new Error('display harus none di tab ' + tab);
+      }
+      switchTab('riwayat');
+      editingTransactionId = 'trx-edit-dummy';
+      fabNewTransaction();
+      if (currentTabName !== 'baru') throw new Error('harus pindah ke tab Transaksi, got ' + currentTabName);
+      if (editingTransactionId !== null) throw new Error('mode edit harus dibatalkan');
+      if (document.getElementById('inNama').value !== '') throw new Error('formulir harus kosong setelah keluar dari mode edit');
+    } finally {
+      editingTransactionId = savedEditing;
+      switchTab(savedTab);
+    }
+  });
+
   await step('subsSisaHariInfo(): sisa hari masa aktif Paket Bulanan (hari terakhir = 0, lewat = negatif, <=3 hari = urgent) dan tampil di kotak grid', () => {
     const c = (sel, now) => subsSisaHariInfo(sel, now);
     const a = c('2026-12-31', '2026-12-17');

@@ -6,6 +6,25 @@ Log kronologis perbaikan, regresi, dan audit — dipindah dari README supaya pan
 
 <!-- isi-dipindah-dari-README -->
 
+## Tombol + melayang di Detail Paket & tab Transaksi/Riwayat (21 Desember 2026)
+
+- Detail Paket (Paket Bulanan & Tempo): tombol **+** hijau melayang (sticky) tepat di
+  atas tombol ✕. Ditekan -> menggulir ke formulir catat laundry masuk dan langsung
+  fokus: Paket Bulanan ke kolom **Berat (kg)**, Tempo ke kolom **Nama Layanan**
+  (`scrollToUsageEntry()`). Tidak menyimpan apa pun.
+- Tab **Transaksi** dan **Riwayat**: tombol **+** hijau melayang di kanan bawah (di atas
+  tab bawah, sejajar tepi kanan app di HP maupun desktop). Ditekan -> membuka formulir
+  Transaksi Baru dari atas dan fokus ke Nama Pelanggan (`fabNewTransaction()`). Kalau
+  sedang mode Edit, mode edit dibatalkan dulu supaya formulir kosong; draf biasa yang
+  belum disimpan TIDAK dihapus. Tombol disembunyikan di tab lain.
+- Tombol tab sengaja satu elemen global di luar `<section class="view">`, karena animasi
+  `.view` memakai `transform` yang membuat anak `position:fixed` ikut bergeser.
+- Tombol ✕ di Detail Paket sudah ada di desktop pada kode terbaru (diuji lebar 1280px);
+  `CACHE_NAME` sw.js dinaikkan ke v16 supaya desktop yang masih menyimpan versi lama
+  otomatis mengambil versi baru.
+- Cek keamanan DoS: murni perubahan tampilan sisi browser (tanpa endpoint, input, upload,
+  atau query baru), jadi tidak ada celah baru.
+
 ## Tombol tutup melayang & rapikan bahasa English (19 Desember 2026)
 
 - Detail paket: tombol ✕ sekarang bulat, **melayang di dasar jendela** (sticky),
