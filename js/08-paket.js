@@ -303,17 +303,18 @@ async function openSubsDetail(id){
 }
 function closeSubsDetail(){ document.getElementById('subsDetailModal').classList.remove('show'); }
 /* Tombol + melayang di Detail Paket: lompat ke formulir pencatatan laundry masuk lalu
-   langsung fokus ke kolom pertamanya. Paket Bulanan -> kolom Berat (kg); Tempo (bagian
-   kg disembunyikan) -> kolom Nama Layanan. Cuma menggulir & fokus, tidak menyimpan apa pun. */
+   langsung ke kolom pertamanya, yaitu TANGGAL -> kalender pilih tanggal langsung terbuka
+   (focusFieldAndOpen(), js/09-utils.js). Paket Bulanan -> Tanggal di form "Catat Laundry Masuk
+   (kg)"; Tempo (bagian kg disembunyikan) -> Tanggal di form "Catat Laundry Masuk". Menggulirnya
+   sengaja INSTAN (bukan smooth): kalender di desktop menempel di posisi kolom saat dibuka,
+   jadi kolomnya tidak boleh masih bergeser. Cuma menggulir & fokus, tidak menyimpan apa pun. */
 function scrollToUsageEntry(){
   const kgSection = document.getElementById('subsUsageKgSection');
   const isTempo = !kgSection || kgSection.style.display === 'none';
   const section = isTempo ? document.getElementById('extraSectionHeading') : kgSection;
-  const field = document.getElementById(isTempo ? 'extraLayanan' : 'usageBerat');
-  if(section) section.scrollIntoView({ behavior:'smooth', block:'start' });
-  if(field){
-    try{ field.focus({ preventScroll:true }); }catch(e){ field.focus(); }
-  }
+  const field = document.getElementById(isTempo ? 'extraTanggal' : 'usageTanggal');
+  if(section) section.scrollIntoView({ behavior:'auto', block:'start' });
+  focusFieldAndOpen(field);
 }
 async function refreshSubsDetail(){
   const s = subscriptions.find(x=>x.id===currentSubscriptionId);

@@ -133,6 +133,23 @@ function fmtKg(n){
 function isMobileDevice(){
   return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 }
+/* Dipakai SEMUA tombol + melayang (Transaksi/Riwayat, Pengeluaran, Detail Paket): fokus ke
+   kolom pertama formulir, lalu
+   - kolom teks/angka -> fokus saja (keyboard HP muncul sendiri, asal dipanggil langsung dari
+     ketukan user -- jangan ditunda dengan setTimeout/await sebelum memanggil fungsi ini),
+   - kolom tanggal/bulan/jam -> langsung munculkan kalender pilihnya lewat showPicker(), jadi
+     kasir tidak perlu mengetuk kolomnya lagi.
+   showPicker() cuma boleh dipanggil dari ketukan/klik user dan bisa melempar galat (browser
+   lama, atau tanpa izin); fokus saja sudah cukup sebagai cadangan, jadi galatnya diabaikan. */
+function focusFieldAndOpen(el){
+  if(!el) return false;
+  try{ el.focus({ preventScroll:true }); }catch(e){ try{ el.focus(); }catch(e2){} }
+  const type = (el.type || '').toLowerCase();
+  if(['date','month','week','time','datetime-local'].includes(type) && typeof el.showPicker === 'function'){
+    try{ el.showPicker(); }catch(e){}
+  }
+  return document.activeElement === el;
+}
 /* Buka WhatsApp reguler atau WhatsApp Business secara spesifik (Android).
    target: 'wa' | 'wab' | undefined (undefined = biarkan sistem pilih/wa.me biasa) */
 function openWA(phone, text, target){

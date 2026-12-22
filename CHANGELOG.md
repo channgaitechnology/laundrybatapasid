@@ -6,6 +6,18 @@ Log kronologis perbaikan, regresi, dan audit — dipindah dari README supaya pan
 
 <!-- isi-dipindah-dari-README -->
 
+## Semua tombol + langsung ke kolom pertama (22 Desember 2026)
+
+- Semua tombol **+** melayang kini langsung masuk ke kolom pertama formulirnya: kolom teks/angka
+  -> keyboard HP muncul, kolom tanggal -> kalender langsung terbuka dan bisa langsung dipilih.
+  Detail Paket (Bulanan & Tempo) -> **Tanggal**; Transaksi/Riwayat -> **Nama Pelanggan**;
+  Pengeluaran -> **Tanggal**.
+- Satu helper bersama `focusFieldAndOpen()` di `js/09-utils.js` dipakai ketiganya
+  (`scrollToUsageEntry()`, `fabNewTransaction()`, `fabNewExpense()`). Menggulir ke formulir
+  Detail Paket dibuat instan supaya kalender desktop tidak meleset posisinya.
+- `sw.js` -> `laundry-batapas-v20`. Test diperbarui + unit test `focusFieldAndOpen()`.
+- Cek DoS: hanya perubahan UI, tanpa endpoint/input/upload/query baru.
+
 ## Tombol + biru muda & rapikan tab Pengeluaran (21 Desember 2026)
 
 - Tab Pengeluaran: tombol **+ biru muda** melayang (beda dari hijau Transaksi dan biru tua ✕).

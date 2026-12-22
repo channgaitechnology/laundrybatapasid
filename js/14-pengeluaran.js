@@ -219,11 +219,7 @@ function fabNewExpense(){
   }
   showExpenseTab('catat');
   window.scrollTo(0,0);
-  const el = document.getElementById('expTanggal');
-  if(el){
-    el.focus();
-    try{ if(typeof el.showPicker === 'function') el.showPicker(); }catch(e){}
-  }
+  focusFieldAndOpen(document.getElementById('expTanggal'));
 }
 function cancelExpenseEdit(){
   editingExpenseId = null;

@@ -1258,7 +1258,7 @@ const result = await page.evaluate(async () => {
     } finally { currentLang = saved; }
   });
 
-  await step('Tombol + melayang di Detail Paket: sticky di atas tombol ✕, tidak tumpang tindih, dan lompat+fokus ke kolom yang tepat (Bulanan: Berat, Tempo: Nama Layanan)', () => {
+  await step('Tombol + melayang di Detail Paket: sticky di atas tombol ✕, tidak tumpang tindih, dan lompat+fokus ke kolom Tanggal dan kalender langsung terbuka (Bulanan & Tempo)', () => {
     const modalBg = document.getElementById('subsDetailModal');
     const modal = modalBg.querySelector('.modal');
     const add = document.getElementById('subsFabAdd');
@@ -1274,17 +1274,39 @@ const result = await page.evaluate(async () => {
       const a = add.getBoundingClientRect(), c = close.getBoundingClientRect();
       if (a.width < 40 || a.bottom > c.top) throw new Error('tombol + harus di atas ✕ tanpa tumpang tindih, + bottom=' + a.bottom + ' ✕ top=' + c.top);
       if (a.bottom > window.innerHeight || a.top < 0) throw new Error('tombol + harus terlihat di dalam layar');
-      kg.style.display = 'block';
-      scrollToUsageEntry();
-      if (document.activeElement.id !== 'usageBerat') throw new Error('Paket Bulanan harus fokus ke kolom Berat, got ' + document.activeElement.id);
-      kg.style.display = 'none';
-      scrollToUsageEntry();
-      if (document.activeElement.id !== 'extraLayanan') throw new Error('Tempo harus fokus ke kolom Nama Layanan, got ' + document.activeElement.id);
+      const tgB = document.getElementById('usageTanggal'), tgT = document.getElementById('extraTanggal');
+      let picks = [];
+      tgB.showPicker = () => { picks.push('B'); };
+      tgT.showPicker = () => { picks.push('T'); };
+      try {
+        kg.style.display = 'block';
+        scrollToUsageEntry();
+        if (document.activeElement.id !== 'usageTanggal') throw new Error('Paket Bulanan harus fokus ke kolom Tanggal, got ' + document.activeElement.id);
+        kg.style.display = 'none';
+        scrollToUsageEntry();
+        if (document.activeElement.id !== 'extraTanggal') throw new Error('Tempo harus fokus ke kolom Tanggal, got ' + document.activeElement.id);
+        if (picks.join('') !== 'BT') throw new Error('kalender harus dibuka tepat 1x per tombol (Bulanan lalu Tempo), got ' + picks.join(','));
+      } finally { delete tgB.showPicker; delete tgT.showPicker; }
       document.activeElement.blur();
     } finally {
       kg.style.display = savedDisplay;
       modalBg.classList.remove('show');
     }
+  });
+
+  await step('focusFieldAndOpen(): kolom tanggal -> fokus + showPicker 1x; kolom teks/angka -> fokus saja; null -> false', () => {
+    const mk = (type) => { const el = document.createElement('input'); el.type = type; document.body.appendChild(el); return el; };
+    const made = [];
+    try {
+      let n = 0;
+      const d = mk('date'); made.push(d); d.showPicker = () => { n++; };
+      if (focusFieldAndOpen(d) !== true || document.activeElement !== d || n !== 1) throw new Error('date: harus fokus & showPicker 1x, n=' + n);
+      for (const ty of ['text', 'number']) {
+        const el = mk(ty); made.push(el); let c = 0; el.showPicker = () => { c++; };
+        if (focusFieldAndOpen(el) !== true || document.activeElement !== el || c !== 0) throw new Error(ty + ': harus fokus tanpa showPicker');
+      }
+      if (focusFieldAndOpen(null) !== false) throw new Error('null harus false');
+    } finally { made.forEach(e => e.remove()); }
   });
 
   await step('Tombol + melayang Transaksi Baru: tampil hanya di tab Transaksi & Riwayat, fixed di atas tabbar, dan fabNewTransaction() membuka formulir kosong', () => {
@@ -1313,6 +1335,7 @@ const result = await page.evaluate(async () => {
       if (currentTabName !== 'baru') throw new Error('harus pindah ke tab Transaksi, got ' + currentTabName);
       if (editingTransactionId !== null) throw new Error('mode edit harus dibatalkan');
       if (document.getElementById('inNama').value !== '') throw new Error('formulir harus kosong setelah keluar dari mode edit');
+      if (document.activeElement.id !== 'inNama') throw new Error('harus fokus ke kolom Nama Pelanggan, got ' + document.activeElement.id);
     } finally {
       editingTransactionId = savedEditing;
       switchTab(savedTab);
