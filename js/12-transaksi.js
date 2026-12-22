@@ -42,15 +42,18 @@ function switchTab(name){
   }
 }
 /* Tombol + melayang di tab Transaksi & Riwayat: mulai transaksi baru. Dari Riwayat -> pindah
-   ke tab Transaksi (switchTab('baru') sudah menggulir ke atas & fokus Nama Pelanggan).
-   Kalau form sedang mode Edit, keluar dari mode edit dulu supaya yang terbuka formulir
-   kosong -- bukan data transaksi lama. Draf biasa (belum disimpan) TIDAK dihapus. */
+   ke tab Transaksi (switchTab('baru') sudah menggulir ke atas), lalu fokus ke kolom pertama,
+   Nama Pelanggan (kolom teks -> keyboard HP muncul sendiri; focusFieldAndOpen() harus
+   dipanggil langsung dari ketukan, tanpa await/setTimeout). Kalau form sedang mode Edit,
+   keluar dari mode edit dulu supaya yang terbuka formulir kosong -- bukan data transaksi
+   lama. Draf biasa (belum disimpan) TIDAK dihapus. */
 function fabNewTransaction(){
   if(editingTransactionId){
     resetTransactionForm();
     showToast(t('Edit dibatalkan'));
   }
   switchTab('baru');
+  focusFieldAndOpen(document.getElementById('inNama'));
 }
 /* Navigasi form transaksi baru pakai tombol Enter (keyboard HP/eksternal)
    supaya kasir bisa isi berurutan tanpa ketuk tiap kolom satu-satu. */
