@@ -3,3 +3,9 @@
 
 [build.environment]
   NODE_VERSION = "20"
+
+# Alamat publik server MCP untuk AI agent (lihat docs/agent-mcp.md)
+[[redirects]]
+  from = "/mcp"
+  to = "/.netlify/functions/mcp"
+  status = 200

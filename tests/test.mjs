@@ -1294,6 +1294,42 @@ const result = await page.evaluate(async () => {
     }
   });
 
+  await step('Kunci AI Agent: kotak ada (owner-only), daftar kunci aktif di-escape, buat kunci menampilkan kunci sekali, cabut memanggil RPC', async () => {
+    const tile = [...document.querySelectorAll('.settings-tile')].find(b => /Kunci AI Agent/.test(b.textContent));
+    if (!tile || !tile.classList.contains('owner-only')) throw new Error('tile Kunci AI Agent harus ada dan owner-only');
+    const origRpc = sb.rpc, origFrom = sb.from, savedOwner = shopOwnerId, origConfirm = window.confirm;
+    const rpcCalls = [];
+    const future = new Date(Date.now() + 86400000 * 30).toISOString();
+    const past = new Date(Date.now() - 86400000).toISOString();
+    const rows = [
+      { id: 'k1', nama: '<img src=x onerror=window.__xss=1>', scope: 'read', key_prefix: 'dla_ab12', expires_at: future, revoked_at: null, last_used_at: null },
+      { id: 'k2', nama: 'kedaluwarsa', scope: 'read', key_prefix: 'dla_zz99', expires_at: past, revoked_at: null, last_used_at: null },
+      { id: 'k3', nama: 'dicabut', scope: 'read', key_prefix: 'dla_cc33', expires_at: future, revoked_at: past, last_used_at: null }
+    ];
+    try {
+      shopOwnerId = 'owner-dummy';
+      const q = { select(){ return q; }, eq(){ return q; }, order(){ return q; }, limit(){ return Promise.resolve({ data: rows, error: null }); } };
+      sb.from = (tbl) => tbl === 'agent_keys' ? q : origFrom.call(sb, tbl);
+      sb.rpc = async (fn, args) => { rpcCalls.push([fn, args]); return fn === 'agent_create_key' ? { data: [{ id: 'k9', key: 'dla_' + 'f0'.repeat(24), expires_at: future }], error: null } : { data: null, error: null }; };
+      window.confirm = () => true;
+      await loadAgentKeys();
+      const list = document.getElementById('agentKeyList');
+      if (list.querySelectorAll('[data-agent-key-id]').length !== 1) throw new Error('hanya kunci aktif (tidak dicabut/kedaluwarsa) yang tampil');
+      if (list.querySelector('img') || window.__xss) throw new Error('nama kunci harus di-escape (XSS)');
+      document.getElementById('agentKeyNama').value = 'Claude laptop';
+      await createAgentKey();
+      const c = rpcCalls.find(x => x[0] === 'agent_create_key');
+      if (!c || c[1].p_scope !== 'read' || c[1].p_nama !== 'Claude laptop') throw new Error('agent_create_key harus dipanggil dengan scope read');
+      if (!/^dla_[0-9a-f]{48}$/.test(document.getElementById('agentKeyNewValue').textContent)) throw new Error('kunci baru harus tampil');
+      await revokeAgentKey('k1');
+      if (!rpcCalls.some(x => x[0] === 'agent_revoke_key' && x[1].p_id === 'k1')) throw new Error('agent_revoke_key harus dipanggil');
+      if (document.getElementById('agentKeyNewValue').textContent !== '') throw new Error('kunci baru harus disembunyikan setelah cabut');
+      document.getElementById('agentKeyNama').value = '   ';
+      const before = rpcCalls.length; await createAgentKey();
+      if (rpcCalls.length !== before) throw new Error('nama kosong tidak boleh memanggil RPC');
+    } finally { sb.rpc = origRpc; sb.from = origFrom; shopOwnerId = savedOwner; window.confirm = origConfirm; delete window.__xss; }
+  });
+
   await step('focusFieldAndOpen(): kolom tanggal -> fokus + showPicker 1x; kolom teks/angka -> fokus saja; null -> false', () => {
     const mk = (type) => { const el = document.createElement('input'); el.type = type; document.body.appendChild(el); return el; };
     const made = [];

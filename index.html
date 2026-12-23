@@ -1550,6 +1550,9 @@
         <button type="button" class="settings-tile" onclick="openSettingsSub('karyawan')">
           <span class="settings-tile-emoji">👥</span><span class="settings-tile-label">Karyawan / Kasir</span>
         </button>
+        <button type="button" class="settings-tile owner-only" onclick="openSettingsSub('agent')">
+          <span class="settings-tile-emoji">🤖</span><span class="settings-tile-label">Kunci AI Agent</span>
+        </button>
         <button type="button" class="settings-tile" onclick="openSettingsSub('tema')">
           <span class="settings-tile-emoji">🌙</span><span class="settings-tile-label">Tema Tampilan</span>
         </button>
@@ -1660,6 +1663,22 @@
           <button type="button" class="btn btn-outline btn-sm" onclick="connectBluetoothPrinter()">🖨️ Sambungkan Printer</button>
           <button type="button" class="btn btn-ghost btn-sm" onclick="disconnectBluetoothPrinter()">Putus Sambungan</button>
         </div>
+      </div>
+
+      <div class="settings-sub-panel" id="settingsSub-agent">
+        <div class="card" style="box-shadow:none;border:1px solid var(--line);padding:12px 14px;margin-bottom:14px;">
+          <p style="font-size:12.5px;color:var(--ink-soft);margin:0 0 10px;">Kunci ini membuat AI agent (mis. Claude) bisa <b>membaca</b> tagihan, rekap harian, dan mencari transaksi tokomu lewat koneksi MCP. Agent tidak bisa mengubah atau menghapus data. Kunci berlaku 90 hari, maksimal 5 kunci aktif, dan hanya untuk langganan aktif. Panduan: <code>docs/agent-mcp.md</code>.</p>
+          <label for="agentKeyNama" style="font-size:12.5px;font-weight:600;">Nama kunci</label>
+          <input autocomplete="off" id="agentKeyNama" type="text" maxlength="60" placeholder="mis. Claude di laptop">
+          <button class="btn btn-primary btn-sm" style="width:100%;margin-top:8px;" onclick="createAgentKey()">Buat Kunci Baru</button>
+          <div id="agentKeyNewBox" style="display:none;margin-top:10px;background:var(--warn-bg);border-radius:10px;padding:10px 12px;">
+            <div style="font-size:12px;margin-bottom:6px;"><b>Salin sekarang.</b> Kunci ini tidak akan ditampilkan lagi.</div>
+            <code id="agentKeyNewValue" style="word-break:break-all;font-size:12px;display:block;margin-bottom:8px;"></code>
+            <button class="btn btn-outline btn-sm" style="width:100%;" onclick="copyAgentKey()">Salin Kunci</button>
+            <div style="font-size:12px;margin-top:8px;color:var(--ink-soft);">Alamat server: <code>https://dokterlaundry.my.id/mcp</code> (header <code>Authorization: Bearer &lt;kunci&gt;</code>)</div>
+          </div>
+        </div>
+        <div id="agentKeyList"><div class="empty-state">Memuat...</div></div>
       </div>
 
       <div class="settings-sub-panel" id="settingsSub-karyawan">

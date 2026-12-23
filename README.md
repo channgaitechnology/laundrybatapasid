@@ -57,6 +57,7 @@ dari README lama.
 | [Fitur Aplikasi](docs/fitur-aplikasi.md) | Riwayat edit, Catatan, nomor nota, navigasi keyboard |
 | [Laporan & Performa](docs/laporan-dan-performa.md) | `lunas_at` / Kas Masuk, window muat 6 bulan |
 | [Mode Offline](docs/offline.md) | App bisa dibuka tanpa internet: service worker, snapshot data, banner, perilaku login/logout |
+| [Akses AI Agent (MCP)](docs/agent-mcp.md) | Server MCP alat baca untuk AI agent, kunci agent, SQL yang harus dijalankan manual, model keamanan |
 | [Referral](docs/referral.md) | Program referral dan kolom pembuat transaksi |
 | [Admin Platform](docs/admin-platform.md) | `marketing.html`, riset komunitas, banyak akun admin |
 | [Catatan Perubahan](CHANGELOG.md) | Riwayat perbaikan, regresi, dan audit bertanggal |

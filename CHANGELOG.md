@@ -6,6 +6,18 @@ Log kronologis perbaikan, regresi, dan audit — dipindah dari README supaya pan
 
 <!-- isi-dipindah-dari-README -->
 
+## Ramah AI agent — tahap 2a: server MCP alat baca (23 Desember 2026)
+
+- Netlify Function baru `netlify/functions/mcp.js` (alamat `/mcp`): alat `cek_tagihan`,
+  `rekap_harian`, `cari_transaksi`. Baca saja; alat catat menyusul di PR berikutnya.
+- Kunci agent dibuat pemilik di Pengaturan -> **Kunci AI Agent** (90 hari, maks 5 aktif, hanya
+  langganan aktif). Database cuma menyimpan hash SHA-256. Semua alat lewat RPC `security definer`
+  (`agent_*`) sehingga function TIDAK memegang `SERVICE_ROLE_KEY`. SQL ada di `docs/agent-mcp.md`
+  dan HARUS dijalankan manual di Supabase; env var baru `SUPABASE_ANON_KEY`.
+- Cek DoS: (1) wajib kunci; (2) hasil maks 50 baris; (3) body maks 10 KB, kata kunci maks 60,
+  nama kunci maks 60; (4) rate-limit 60 panggilan/menit per kunci (`agent_rate`).
+- `sw.js` -> `laundry-batapas-v22`. Test baru `tests/test-mcp-function.mjs` + langkah UI di `test.mjs`.
+
 ## Ramah AI agent — tahap 1 (23 Desember 2026)
 
 - Mudah ditemukan AI/mesin pencari: `llms.txt`, `robots.txt` (mengecualikan `/.netlify/` dan
