@@ -1,0 +1,7 @@
+# Dokter Laundry — crawler & AI agent dipersilakan membaca halaman publik.
+User-agent: *
+Allow: /
+Disallow: /.netlify/
+Disallow: /marketing.html
+
+Sitemap: https://dokterlaundry.my.id/sitemap.xml

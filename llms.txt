@@ -1,0 +1,26 @@
+# Dokter Laundry (Laundry Batapas.id)
+
+> Aplikasi kasir untuk usaha laundry berbahasa Indonesia, berjalan di browser dan bisa dipasang sebagai aplikasi (PWA) di HP maupun desktop. Dibuat oleh The Myth Tech.
+
+Alamat: https://dokterlaundry.my.id/
+
+## Fitur utama
+- Timbang cucian masuk dan kelola transaksi
+- Cetak atau kirim nota sebagai gambar, PDF, atau lewat WhatsApp; notifikasi WhatsApp saat cucian selesai
+- Paket Bulanan (per kg) dan Paket Tempo untuk pelanggan langganan
+- Pencatatan pengeluaran dan laporan bulanan / per pelanggan (akuntansi berbasis kas)
+- Daftar Tugas (papan laundry) dan dukungan banyak outlet
+- Mode offline: app tetap bisa dibuka tanpa internet
+
+## Cara mulai
+- Buka https://dokterlaundry.my.id/ lalu daftar dengan email; ada masa coba (trial), sesudahnya langganan 1/3/6/12 bulan. Harga paket ditampilkan di dalam aplikasi.
+
+## Catatan untuk AI agent
+- Data tiap toko privat dan butuh login; halaman publik hanya landing/login, kebijakan privasi, syarat & ketentuan, dan kebijakan refund.
+- Jangan memanggil /.netlify/functions/* — itu endpoint internal.
+- Belum ada API/MCP publik. Gunakan antarmuka web; semua tombol dan kolom penting memakai label teks atau aria-label.
+
+## Halaman
+- [Kebijakan privasi](https://dokterlaundry.my.id/privacy.html)
+- [Syarat dan ketentuan](https://dokterlaundry.my.id/syarat-ketentuan.html)
+- [Kebijakan refund](https://dokterlaundry.my.id/kebijakan-refund.html)
