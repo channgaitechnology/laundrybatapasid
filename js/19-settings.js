@@ -32,11 +32,12 @@ function openSettingsSub(id){
   const titles = {
     langganan:'💳 Langganan Aplikasi', profil:'🏪 Profil Toko', notifikasi:'🔔 Notifikasi',
     keamanan:'🔒 Keamanan Akun', kontak:'📇 Kontak Pelanggan', outlet:'🏬 Outlet / Cabang',
-    printer:'🖨️ Printer Bluetooth', karyawan:'👥 Karyawan / Kasir', tema:'🌙 Tema Tampilan', bahasa:'🌐 Bahasa / Language',
+    printer:'🖨️ Printer Bluetooth', karyawan:'👥 Karyawan / Kasir', agent:'🤖 Kunci AI Agent', tema:'🌙 Tema Tampilan', bahasa:'🌐 Bahasa / Language',
     admin:'🔐 Admin Platform'
   };
   document.getElementById('settingsSubTitle').textContent = t(titles[id] || 'Pengaturan');
   if(id==='langganan') loadReferralCode();
+  if(id==='agent') loadAgentKeys();
   if(id==='admin') renderAdminPushNotifStatus();
   if(id==='tema'){
     const btnLight = document.getElementById('themeBtnLight');
@@ -113,4 +114,52 @@ function renderAll(){
   document.getElementById('inTanggal').value = todayISO();
   renderDraftItems();
   renderHistory();
+}
+
+/* ===================== KUNCI AI AGENT (MCP) =====================
+   Lihat docs/agent-mcp.md. Pembuatan & pencabutan kunci lewat RPC database
+   (agent_create_key / agent_revoke_key) -- yang memeriksa pemilik, langganan
+   aktif, dan batas 5 kunci. Kunci asli HANYA dikembalikan sekali saat dibuat. */
+async function loadAgentKeys(){
+  const box = document.getElementById('agentKeyList');
+  if(!box || !shopOwnerId) return;
+  const { data, error } = await sb.from('agent_keys')
+    .select('id,nama,scope,key_prefix,expires_at,revoked_at,last_used_at')
+    .eq('owner_id', shopOwnerId).order('created_at',{ascending:false}).limit(20);
+  if(error){ box.innerHTML = `<div class="empty-state">${escapeHTML(t('Gagal memuat kunci. Pastikan SQL di docs/agent-mcp.md sudah dijalankan.'))}</div>`; return; }
+  const now = Date.now();
+  const rows = (data||[]).filter(k=>!k.revoked_at && new Date(k.expires_at).getTime() > now);
+  if(!rows.length){ box.innerHTML = `<div class="empty-state">${escapeHTML(t('Belum ada kunci aktif'))}</div>`; return; }
+  box.innerHTML = rows.map(k=>`
+    <div class="card" style="box-shadow:none;border:1px solid var(--line);padding:10px 12px;margin-bottom:8px;">
+      <div class="item-line"><b>${escapeHTML(k.nama)}</b><span style="font-size:12px;color:var(--ink-soft);">${escapeHTML(k.key_prefix)}…</span></div>
+      <div style="font-size:12px;color:var(--ink-soft);margin:4px 0 8px;">${escapeHTML(t('Baca saja'))} · ${escapeHTML(t('berlaku s.d.'))} ${escapeHTML(fmtDate(k.expires_at.slice(0,10)))}${k.last_used_at ? ' · '+escapeHTML(t('terakhir dipakai'))+' '+escapeHTML(fmtDate(k.last_used_at.slice(0,10))) : ''}</div>
+      <button class="btn btn-outline btn-sm" data-agent-key-id="${escapeHTML(k.id)}" onclick="revokeAgentKey(this.dataset.agentKeyId)">${escapeHTML(t('Cabut'))}</button>
+    </div>`).join('');
+}
+async function createAgentKey(){
+  const input = document.getElementById('agentKeyNama');
+  const nama = (input.value||'').trim();
+  if(!nama){ showToast(t('Nama kunci wajib diisi')); return; }
+  if(nama.length > 60){ showToast(t('Nama kunci maksimal 60 karakter')); return; }
+  const { data, error } = await sb.rpc('agent_create_key', { p_nama: nama, p_scope: 'read' });
+  if(error || !data || !data[0]){ showToast((error && error.message) ? error.message : t('Gagal membuat kunci')); return; }
+  input.value = '';
+  document.getElementById('agentKeyNewValue').textContent = data[0].key;
+  document.getElementById('agentKeyNewBox').style.display = 'block';
+  loadAgentKeys();
+}
+async function copyAgentKey(){
+  const key = document.getElementById('agentKeyNewValue').textContent;
+  try{ await navigator.clipboard.writeText(key); showToast(t('Kunci disalin')); }
+  catch(e){ showToast(t('Gagal menyalin, salin manual dari kotak')); }
+}
+async function revokeAgentKey(id){
+  if(!confirm(t('Cabut kunci ini? Agent yang memakainya langsung kehilangan akses.'))) return;
+  const { error } = await sb.rpc('agent_revoke_key', { p_id: id });
+  if(error){ showToast(t('Gagal mencabut kunci')); return; }
+  document.getElementById('agentKeyNewBox').style.display = 'none';
+  document.getElementById('agentKeyNewValue').textContent = '';
+  showToast(t('Kunci dicabut'));
+  loadAgentKeys();
 }
