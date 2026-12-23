@@ -6,6 +6,16 @@ Log kronologis perbaikan, regresi, dan audit — dipindah dari README supaya pan
 
 <!-- isi-dipindah-dari-README -->
 
+## Halaman landing publik untuk mesin pencari & AI (23 Desember 2026)
+
+- Halaman baru `aplikasi-kasir-laundry.html`: fitur, harga 5 paket (sama dengan `SUBSCRIPTION_PLANS`),
+  cara mulai, FAQ, JSON-LD `SoftwareApplication` + `FAQPage`. Ditautkan dari layar login
+  ("Fitur & Harga") dan dimasukkan ke `sitemap.xml` dan `llms.txt`; `llms.txt` kini memuat harga dan
+  info server MCP. JSON-LD `index.html` ikut memuat harga.
+- Harga ditulis di beberapa tempat (kode app, landing, llms.txt, JSON-LD); test baru memastikan semuanya
+  SAMA dengan `SUBSCRIPTION_PLANS`, jadi kalau harga diubah, test akan gagal sampai semua tempat disamakan.
+- `sw.js` -> `laundry-batapas-v23`. Cek DoS: hanya halaman statis.
+
 ## Ramah AI agent — tahap 2a: server MCP alat baca (23 Desember 2026)
 
 - Netlify Function baru `netlify/functions/mcp.js` (alamat `/mcp`): alat `cek_tagihan`,
