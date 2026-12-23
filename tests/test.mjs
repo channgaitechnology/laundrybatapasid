@@ -1330,6 +1330,20 @@ const result = await page.evaluate(async () => {
     } finally { sb.rpc = origRpc; sb.from = origFrom; shopOwnerId = savedOwner; window.confirm = origConfirm; delete window.__xss; }
   });
 
+  await step('Halaman landing publik: harga di halaman, JSON-LD, llms.txt, dan index.html SAMA dengan SUBSCRIPTION_PLANS (tidak boleh beda)', async () => {
+    const [landing, llms, indexHtml] = await Promise.all(['aplikasi-kasir-laundry.html', 'llms.txt', 'index.html'].map(f => fetch(f).then(r => r.text())));
+    for (const [key, p] of Object.entries(SUBSCRIPTION_PLANS)) {
+      const idr = 'Rp ' + p.harga.toLocaleString('id-ID');
+      if (!landing.includes(idr)) throw new Error('landing page harus memuat ' + idr + ' (' + key + ')');
+      if (!llms.includes(idr)) throw new Error('llms.txt harus memuat ' + idr + ' (' + key + ')');
+      if (!landing.includes('"price": "' + p.harga + '"') && !landing.includes('"price":"' + p.harga + '"')) throw new Error('JSON-LD landing harus memuat price ' + p.harga);
+      if (!indexHtml.includes('"price":"' + p.harga + '"')) throw new Error('JSON-LD index.html harus memuat price ' + p.harga);
+    }
+    const lds = [...landing.matchAll(/ld\+json">(.*?)<\/script>/gs)].map(m => JSON.parse(m[1]));
+    if (lds.length !== 2) throw new Error('landing harus punya 2 blok JSON-LD (SoftwareApplication + FAQPage)');
+    if (!/30 hari/.test(landing)) throw new Error('landing harus menyebut trial 30 hari');
+  });
+
   await step('focusFieldAndOpen(): kolom tanggal -> fokus + showPicker 1x; kolom teks/angka -> fokus saja; null -> false', () => {
     const mk = (type) => { const el = document.createElement('input'); el.type = type; document.body.appendChild(el); return el; };
     const made = [];

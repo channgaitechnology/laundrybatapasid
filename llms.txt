@@ -13,14 +13,24 @@ Alamat: https://dokterlaundry.my.id/
 - Mode offline: app tetap bisa dibuka tanpa internet
 
 ## Cara mulai
-- Buka https://dokterlaundry.my.id/ lalu daftar dengan email; ada masa coba (trial), sesudahnya langganan 1/3/6/12 bulan. Harga paket ditampilkan di dalam aplikasi.
+- Buka https://dokterlaundry.my.id/ lalu daftar dengan email. Akun baru mendapat trial 30 hari tanpa kartu kredit.
+
+## Harga langganan (IDR)
+- 1 bulan: Rp 50.000
+- 3 bulan: Rp 135.000 (hemat 10%)
+- 6 bulan: Rp 240.000 (hemat 20%)
+- 12 bulan: Rp 420.000 (hemat 30%)
+- Seumur hidup: Rp 1.500.000 (sekali bayar)
+Semua paket mendapat fitur yang sama.
 
 ## Catatan untuk AI agent
 - Data tiap toko privat dan butuh login; halaman publik hanya landing/login, kebijakan privasi, syarat & ketentuan, dan kebijakan refund.
 - Jangan memanggil /.netlify/functions/* — itu endpoint internal.
-- Belum ada API/MCP publik. Gunakan antarmuka web; semua tombol dan kolom penting memakai label teks atau aria-label.
+- Server MCP (alat baca: cek_tagihan, rekap_harian, cari_transaksi) tersedia di https://dokterlaundry.my.id/mcp untuk pemilik toko berlangganan aktif. Butuh kunci yang dibuat pemilik di Pengaturan -> Kunci AI Agent; agent tidak bisa mendaftar atau membuat kunci sendiri.
+- Antarmuka web juga bisa dipakai: semua tombol dan kolom penting memakai label teks atau aria-label.
 
 ## Halaman
+- [Fitur, harga, dan FAQ](https://dokterlaundry.my.id/aplikasi-kasir-laundry.html)
 - [Kebijakan privasi](https://dokterlaundry.my.id/privacy.html)
 - [Syarat dan ketentuan](https://dokterlaundry.my.id/syarat-ketentuan.html)
 - [Kebijakan refund](https://dokterlaundry.my.id/kebijakan-refund.html)
