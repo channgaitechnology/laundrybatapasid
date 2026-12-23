@@ -6,6 +6,18 @@ Log kronologis perbaikan, regresi, dan audit — dipindah dari README supaya pan
 
 <!-- isi-dipindah-dari-README -->
 
+## Ramah AI agent — tahap 1 (23 Desember 2026)
+
+- Mudah ditemukan AI/mesin pencari: `llms.txt`, `robots.txt` (mengecualikan `/.netlify/` dan
+  `marketing.html`), `sitemap.xml`, deskripsi meta, kartu Open Graph, canonical, dan JSON-LD
+  `SoftwareApplication` di `index.html` (tanpa harga, karena harga ada di env var Netlify).
+- Mudah dioperasikan agent browser: semua dialog (`.modal-bg`) diberi `role="dialog"` +
+  `aria-modal`, tabbar diberi `role="navigation"`, dan 6 kolom tanpa label (`itQty`, `itSatuan`,
+  `inStatus`, `catSatuan`, `logoFileInput`, `noteImageInput`) diberi `aria-label`.
+- `sw.js` -> `laundry-batapas-v21`.
+- Cek DoS: hanya berkas statis dan atribut HTML, tanpa endpoint/input/query baru.
+- Tahap 2 (server MCP baca/catat) dan tahap 3 (asisten di dalam app) belum dikerjakan.
+
 ## Semua tombol + langsung ke kolom pertama (22 Desember 2026)
 
 - Semua tombol **+** melayang kini langsung masuk ke kolom pertama formulirnya: kolom teks/angka

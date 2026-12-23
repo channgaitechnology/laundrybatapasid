@@ -4,6 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Dokter Laundry — Diagnosa &amp; Obati Repotnya Admin Laundry</title>
+<meta name="description" content="Dokter Laundry: aplikasi kasir laundry untuk timbang cucian masuk, transaksi, nota gambar/PDF/WhatsApp, paket bulanan, pengeluaran, dan laporan. Bisa dipakai offline sebagai PWA.">
+<link rel="canonical" href="https://dokterlaundry.my.id/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dokter Laundry">
+<meta property="og:locale" content="id_ID">
+<meta property="og:title" content="Dokter Laundry — Aplikasi Kasir Laundry">
+<meta property="og:description" content="Dokter Laundry: aplikasi kasir laundry untuk timbang cucian masuk, transaksi, nota gambar/PDF/WhatsApp, paket bulanan, pengeluaran, dan laporan. Bisa dipakai offline sebagai PWA.">
+<meta property="og:url" content="https://dokterlaundry.my.id/">
+<meta property="og:image" content="https://dokterlaundry.my.id/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Dokter Laundry","alternateName":"Laundry Batapas.id","url":"https://dokterlaundry.my.id/","applicationCategory":"BusinessApplication","operatingSystem":"Web, Android, iOS (PWA)","inLanguage":"id","description":"Dokter Laundry: aplikasi kasir laundry untuk timbang cucian masuk, transaksi, nota gambar/PDF/WhatsApp, paket bulanan, pengeluaran, dan laporan. Bisa dipakai offline sebagai PWA.","publisher":{"@type":"Organization","name":"The Myth Tech"},"featureList":["Timbang cucian masuk","Transaksi dan nota (gambar, PDF, WhatsApp)","Paket Bulanan dan Tempo","Pencatatan pengeluaran","Laporan bulanan dan per pelanggan","Mode offline (PWA)"]}
+</script>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0F4C74">
 <meta name="mobile-web-app-capable" content="yes">
@@ -905,11 +918,11 @@
           </div>
           <div>
             <label>Qty</label>
-            <input autocomplete="off" id="itQty" type="number" min="0" step="0.1" value="1">
+            <input autocomplete="off" id="itQty" aria-label="Jumlah" type="number" min="0" step="0.1" value="1">
           </div>
           <div>
             <label>Satuan</label>
-            <select id="itSatuan">
+            <select id="itSatuan" aria-label="Satuan">
               <option>kg</option>
               <option>pcs</option>
               <option>set</option>
@@ -945,7 +958,7 @@
 
     <div class="card">
       <h2>Status Pembayaran</h2>
-      <select id="inStatus">
+      <select id="inStatus" aria-label="Status pembayaran">
         <option value="lunas">Lunas</option>
         <option value="belum" selected>Belum Lunas</option>
       </select>
@@ -1318,7 +1331,7 @@
 </main>
 
 <!-- Kelola Kategori Pengeluaran modal -->
-<div class="modal-bg" id="expenseCategoryModal">
+<div class="modal-bg" role="dialog" aria-modal="true" id="expenseCategoryModal">
   <div class="modal">
     <button class="modal-close" onclick="closeExpenseCategories()" aria-label="Tutup">✕</button>
     <h3>Kelola Kategori Pengeluaran</h3>
@@ -1329,7 +1342,7 @@
 </div>
 
 <!-- New Subscription modal -->
-<div class="modal-bg" id="subsModal">
+<div class="modal-bg" role="dialog" aria-modal="true" id="subsModal">
   <div class="modal">
     <button class="modal-close" onclick="closeNewSubscription()" aria-label="Tutup">✕</button>
     <h3 id="subsModalTitle">Pelanggan Paket Baru</h3>
@@ -1360,7 +1373,7 @@
 </div>
 
 <!-- Subscription detail modal -->
-<div class="modal-bg" id="subsDetailModal">
+<div class="modal-bg" role="dialog" aria-modal="true" id="subsDetailModal">
   <div class="modal">
     <h3 id="subsDetailTitle">Detail Paket</h3>
     <p id="subsDetailPeriode" style="font-size:12.5px;color:var(--ink-soft);margin-top:-10px;margin-bottom:10px;">-</p>
@@ -1476,7 +1489,7 @@
 
 <button type="button" class="fab-new-trx fab-new-exp" id="fabNewExp" onclick="fabNewExpense()" aria-label="Catat Pengeluaran" title="Catat Pengeluaran"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
 
-<div class="tabbar">
+<div class="tabbar" role="navigation" aria-label="Menu utama">
   <button class="tab active" data-tab="baru" onclick="switchTab('baru')">
     <div class="tab-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
     <span>Transaksi</span>
@@ -1506,7 +1519,7 @@
 <!-- Settings modal — layar utama menampilkan grid kategori (kotak berlogo), tiap kategori punya
      panel terpisah yang cuma muncul setelah diketuk (lihat openSettingsSub()/closeSettingsSub()) —
      supaya tidak jadi satu halaman super panjang berisi SEMUA pengaturan sekaligus. -->
-<div class="modal-bg" id="settingsModal">
+<div class="modal-bg" role="dialog" aria-modal="true" id="settingsModal">
   <div class="modal">
     <button class="modal-close" onclick="closeSettings()" aria-label="Tutup">✕</button>
 
@@ -1580,7 +1593,7 @@
         <div style="display:flex;align-items:center;gap:14px;margin-bottom:6px;">
           <img id="logoPreviewImg" alt="Logo toko" style="width:64px;height:64px;flex:none;border-radius:50%;object-fit:cover;border:1.5px solid var(--line);">
           <div style="flex:1;">
-            <input autocomplete="off" type="file" id="logoFileInput" accept="image/*" style="display:none;" onchange="handleLogoFileChange(event)">
+            <input autocomplete="off" type="file" id="logoFileInput" aria-label="Unggah logo toko" accept="image/*" style="display:none;" onchange="handleLogoFileChange(event)">
             <button type="button" class="btn btn-outline btn-sm" style="width:100%;margin-bottom:6px;" onclick="document.getElementById('logoFileInput').click()">🖼️ Pilih Logo Baru</button>
             <button type="button" class="btn btn-ghost btn-sm" style="width:100%;" onclick="resetShopLogo()">Pakai Logo Default</button>
           </div>
@@ -1747,7 +1760,7 @@
 
 <!-- Catatan seputar laundry (buku catatan bebas, di luar sistem transaksi) -->
 <!-- Unduhan: galeri lokal nota/laporan yang pernah diunduh (lihat js/23-unduhan.js) -->
-<div class="modal-bg" id="unduhanModal">
+<div class="modal-bg" role="dialog" aria-modal="true" id="unduhanModal">
   <div class="modal">
     <button class="modal-close" onclick="closeUnduhanModal()" aria-label="Tutup">✕</button>
     <h3>📥 Unduhan</h3>
@@ -1756,7 +1769,7 @@
   </div>
 </div>
 
-<div class="modal-bg" id="catatanModal">
+<div class="modal-bg" role="dialog" aria-modal="true" id="catatanModal">
   <div class="modal">
     <button class="modal-close" onclick="closeCatatan()" aria-label="Tutup">✕</button>
 
@@ -1791,7 +1804,7 @@
         <button type="button" class="note-hl-swatch" style="background:#FFB74D;" onmousedown="event.preventDefault()" onclick="noteHighlight('#FFB74D')" title="Oranye" aria-label="Stabilo Oranye"></button>
         <button type="button" class="note-hl-swatch note-hl-clear" onmousedown="event.preventDefault()" onclick="noteHighlight('transparent')" title="Hapus Stabilo" aria-label="Hapus Stabilo">✕</button>
       </div>
-      <input autocomplete="off" type="file" id="noteImageInput" accept="image/*" style="display:none;" onchange="insertNoteImage(event)">
+      <input autocomplete="off" type="file" id="noteImageInput" aria-label="Sisipkan gambar catatan" accept="image/*" style="display:none;" onchange="insertNoteImage(event)">
       <div id="noteIsi" class="note-editor" contenteditable="true" data-placeholder="Tulis catatan seputar laundry di sini..." onchange="handleNoteEditorChange(event)"></div>
       <div id="noteDatesInfo" style="font-size:11px;color:var(--ink-soft);margin:6px 0 12px;"></div>
       <div style="display:flex;gap:8px;">
@@ -1803,7 +1816,7 @@
 </div>
 
 <!-- Pilih outlet yang sedang dikerjakan -->
-<div class="modal-bg" id="outletPickerModal">
+<div class="modal-bg" role="dialog" aria-modal="true" id="outletPickerModal">
   <div class="modal">
     <button class="modal-close" onclick="closeOutletPicker()" aria-label="Tutup">✕</button>
     <h3>Pilih Outlet</h3>
@@ -1813,7 +1826,7 @@
 </div>
 
 <!-- Hapus Tugas dari Papan (bulk) modal -->
-<div class="modal-bg" id="papanHapusModal">
+<div class="modal-bg" role="dialog" aria-modal="true" id="papanHapusModal">
   <div class="modal">
     <button class="modal-close" onclick="closePapanHapusModal()" aria-label="Tutup">✕</button>
     <h3>🗑️ Hapus Tugas dari Papan</h3>
@@ -1837,7 +1850,7 @@
 </div>
 
 <!-- Tutorial modal -->
-<div class="modal-bg" id="tutorialModal">
+<div class="modal-bg" role="dialog" aria-modal="true" id="tutorialModal">
   <div class="modal">
     <button class="modal-close" onclick="closeTutorial()" aria-label="Tutup">✕</button>
     <h3>📖 Tutorial Penggunaan</h3>
@@ -2006,7 +2019,7 @@
 </div>
 
 <!-- Catalog modal -->
-<div class="modal-bg" id="catalogModal">
+<div class="modal-bg" role="dialog" aria-modal="true" id="catalogModal">
   <div class="modal">
     <button class="modal-close" onclick="closeCatalog()" aria-label="Tutup">✕</button>
     <h3>Katalog Layanan</h3>
@@ -2022,7 +2035,7 @@
 
     <div class="row2" id="catRegulerFields">
       <div><label>Satuan</label>
-        <select id="catSatuan"><option>kg</option><option>pcs</option><option>set</option><option value="kali">kali</option><option>m²</option></select>
+        <select id="catSatuan" aria-label="Satuan"><option>kg</option><option>pcs</option><option>set</option><option value="kali">kali</option><option>m²</option></select>
       </div>
       <div><label>Harga per Satuan</label><input autocomplete="off" id="catHarga" type="number" min="0" placeholder="Rp"></div>
     </div>
@@ -2045,7 +2058,7 @@
 </div>
 
 <!-- Expense catalog modal -->
-<div class="modal-bg" id="expenseCatalogModal">
+<div class="modal-bg" role="dialog" aria-modal="true" id="expenseCatalogModal">
   <div class="modal">
     <button class="modal-close" onclick="closeExpenseCatalog()" aria-label="Tutup">✕</button>
     <h3>Katalog Barang/Jasa Pengeluaran</h3>
@@ -2340,7 +2353,7 @@
 </div>
 
 <!-- Forgot password modal -->
-<div class="modal-bg" id="forgotModal">
+<div class="modal-bg" role="dialog" aria-modal="true" id="forgotModal">
   <div class="modal">
     <button class="modal-close" onclick="closeForgotPassword()" aria-label="Tutup">✕</button>
     <h3>Lupa Password</h3>
@@ -2353,7 +2366,7 @@
 </div>
 
 <!-- Set new password modal (dibuka otomatis dari link email reset) -->
-<div class="modal-bg" id="newPasswordModal">
+<div class="modal-bg" role="dialog" aria-modal="true" id="newPasswordModal">
   <div class="modal">
     <button class="modal-close" onclick="closeNewPasswordModal()" aria-label="Tutup">✕</button>
     <h3>Atur Password Baru</h3>
@@ -2384,7 +2397,7 @@
 </div>
 
 <!-- Paywall: muncul saat trial habis atau langganan tidak aktif -->
-<div class="modal-bg" id="paywallModal" style="z-index:106;">
+<div class="modal-bg" role="dialog" aria-modal="true" id="paywallModal" style="z-index:106;">
   <div class="modal">
     <button class="modal-close" onclick="closePaywallModal()" aria-label="Tutup">✕</button>
     <h3>Aktifkan Langganan</h3>
@@ -2408,7 +2421,7 @@
 </div>
 
 <!-- Pilihan kirim nota timbangan: WA / WA Business / JPG -->
-<div class="modal-bg" id="usageNotaModal" style="z-index:107;">
+<div class="modal-bg" role="dialog" aria-modal="true" id="usageNotaModal" style="z-index:107;">
   <div class="modal">
     <button class="modal-close" onclick="closeUsageNotaOptions()" aria-label="Tutup">✕</button>
     <h3 id="usageNotaTitle">Kirim Nota Timbangan</h3>
@@ -2420,7 +2433,7 @@
 </div>
 
 <!-- Pilihan kirim nota transaksi biasa: WA / WA Business / JPG -->
-<div class="modal-bg" id="receiptShareModal" style="z-index:107;">
+<div class="modal-bg" role="dialog" aria-modal="true" id="receiptShareModal" style="z-index:107;">
   <div class="modal">
     <button class="modal-close" onclick="closeReceiptShareOptions()" aria-label="Tutup">✕</button>
     <h3>Kirim Nota</h3>
@@ -2433,7 +2446,7 @@
 <!-- Rekap Transaksi Pelanggan: kalkulator penjumlah seluruh transaksi reguler
      1 orang lintas tanggal (mirip Tempo, tapi untuk pelanggan biasa yang
      tidak didaftarkan sebagai paket/tempo) -->
-<div class="modal-bg" id="rekapPelangganModal" style="z-index:107;">
+<div class="modal-bg" role="dialog" aria-modal="true" id="rekapPelangganModal" style="z-index:107;">
   <div class="modal">
     <button class="modal-close" onclick="closeRekapPelanggan()" aria-label="Tutup">✕</button>
     <h3>🧮 Rekap Transaksi Pelanggan</h3>
@@ -2477,7 +2490,7 @@
 </div>
 
 <!-- Pilihan kirim/cetak Rekap Transaksi Pelanggan: WA / WA Business / JPG / Bluetooth / AirPrint -->
-<div class="modal-bg" id="rekapShareModal" style="z-index:108;">
+<div class="modal-bg" role="dialog" aria-modal="true" id="rekapShareModal" style="z-index:108;">
   <div class="modal">
     <button class="modal-close" onclick="closeRekapPelangganShare()" aria-label="Tutup">✕</button>
     <h3>Kirim Rekap</h3>
@@ -2488,7 +2501,7 @@
 </div>
 
 <!-- Riwayat perubahan (transaksi/pelanggan paket) — siapa mengedit apa, kapan -->
-<div class="modal-bg" id="editHistoryModal" style="z-index:107;">
+<div class="modal-bg" role="dialog" aria-modal="true" id="editHistoryModal" style="z-index:107;">
   <div class="modal">
     <button class="modal-close" onclick="closeEditHistory()" aria-label="Tutup">✕</button>
     <h3 id="editHistoryModalTitle">🕘 Riwayat Edit</h3>
@@ -2497,7 +2510,7 @@
 </div>
 
 <!-- Pilihan kirim nota tagihan paket bulanan: WA / WA Business / JPG -->
-<div class="modal-bg" id="subsInvoiceShareModal" style="z-index:107;">
+<div class="modal-bg" role="dialog" aria-modal="true" id="subsInvoiceShareModal" style="z-index:107;">
   <div class="modal">
     <button class="modal-close" onclick="closeSubsInvoiceShare()" aria-label="Tutup">✕</button>
     <h3>Kirim Nota Tagihan</h3>
@@ -2513,7 +2526,7 @@
      buildNotaPDFBlob()/shareOrDownloadNotaPDF() di js/10-nota-cetak.js: PDF punya ukuran
      halaman PERSIS sesuai lebar kertas struk + teks vektor, jadi dijamin pas & tajam
      dicetak dari app manapun, beda dari JPG yang ukuran fisiknya cuma tebakan app print. -->
-<div class="modal-bg" id="printOptionsModal" style="z-index:109;">
+<div class="modal-bg" role="dialog" aria-modal="true" id="printOptionsModal" style="z-index:109;">
   <div class="modal">
     <button class="modal-close" onclick="closePrintOptions()" aria-label="Tutup">✕</button>
     <h3>🖨️ Cetak Nota</h3>
@@ -2524,7 +2537,7 @@
 </div>
 
 <!-- Info Pembayaran & Form Permintaan Kode (publik, sebelum login) -->
-<div class="modal-bg" id="paymentInfoModal" style="z-index:105;">
+<div class="modal-bg" role="dialog" aria-modal="true" id="paymentInfoModal" style="z-index:105;">
   <div class="modal">
     <button class="modal-close" onclick="closePaymentInfo()" aria-label="Tutup">✕</button>
     <h3>Daftar &amp; Aktivasi Akun</h3>
@@ -2559,7 +2572,7 @@
 </div>
 
 <!-- Onboarding: pilih peran untuk akun baru -->
-<div class="modal-bg" id="onboardingScreen" style="z-index:105;">
+<div class="modal-bg" role="dialog" aria-modal="true" id="onboardingScreen" style="z-index:105;">
   <div class="modal">
     <h3>Selamat Datang!</h3>
     <p style="font-size:12.5px;color:var(--ink-soft);margin-top:-8px;">Akun ini baru pertama kali login. Kamu login sebagai apa?</p>
