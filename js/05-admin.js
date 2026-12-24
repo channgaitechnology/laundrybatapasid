@@ -264,6 +264,7 @@ function renderPaymentReqList(){
           ? `<button class="btn btn-accent btn-sm" style="width:auto;padding:6px 12px;" onclick="approveRenewalRequest('${r.id}')">✅ ${t('Aktifkan')} ${renewalDurationLabelFor(r)}</button>`
           : `<button class="btn btn-accent btn-sm" style="width:auto;padding:6px 12px;" onclick="approvePaymentRequest('${r.id}')">✅ ${t('Setujui & Buat Kode')}</button>`}
         <button class="btn btn-ghost btn-sm" style="width:auto;padding:6px 12px;" onclick="rejectPaymentRequest('${r.id}')">${t('Tolak')}</button>
+        <button class="btn btn-ghost btn-sm" style="width:auto;padding:6px 12px;margin-left:auto;color:var(--danger);" onclick="deletePaymentRequest('${r.id}')">🗑 ${t('Hapus')}</button>
       </div>
     </div>`;
   }).join('');
@@ -334,6 +335,15 @@ async function rejectPaymentRequest(id){
   if(!confirm(t('Tolak permintaan ini?'))) return;
   const { error } = await sb.from('payment_requests').update({ status:'ditolak', processed_by_email: currentUser ? currentUser.email : null }).eq('id', id);
   if(error){ showToast(t('Gagal menolak')); return; }
+  await loadAdminData();
+}
+/* Hapus PERMANEN (beda dari Tolak yang cuma mengubah status). Butuh policy
+   DELETE khusus admin, lihat docs/keamanan-dan-rls.md. Kalau RLS menolak,
+   Supabase TIDAK memberi error, cuma 0 baris -- makanya pakai .select(). */
+async function deletePaymentRequest(id){
+  if(!confirm(t('Hapus permanen permintaan ini?'))) return;
+  const { data, error } = await sb.from('payment_requests').delete().eq('id', id).select();
+  if(error || !data || data.length===0){ showToast(t('Gagal menghapus permintaan')); return; }
   await loadAdminData();
 }
 
