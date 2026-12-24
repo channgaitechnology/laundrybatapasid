@@ -1088,6 +1088,8 @@ const I18N_EN = {
   'Terima kasih!': 'Thank you!',
   'Tolak permintaan ini?': 'Reject this request?',
   'Gagal menolak': 'Failed to reject',
+  'Hapus permanen permintaan ini?': 'Permanently delete this request?',
+  'Gagal menghapus permintaan': 'Failed to delete request',
   'Gagal memuat data transaksi': 'Failed to load transaction data',
 
   /* ---------- Edit history labels ---------- */

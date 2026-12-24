@@ -5855,6 +5855,35 @@ const result = await page.evaluate(async () => {
     }
   });
 
+  await step('deletePaymentRequest(): tombol Hapus tampil, batal = tidak menghapus, setuju = delete() berdasarkan id', async () => {
+      const originalFrom = sb.from, originalConfirm = window.confirm;
+      const savedCache = paymentReqCache.slice(), savedCodes = regCodeCache.slice();
+      try {
+        paymentReqCache = [{ id: 'preq-del', type: 'daftar', wa: '081200000000', nama: 'Tes Hapus' }];
+        renderPaymentReqList();
+        if (!document.getElementById('paymentReqList').innerHTML.includes("deletePaymentRequest('preq-del')")) throw new Error('tombol Hapus tidak ada');
+        const deleted = [];
+        sb.from = (table) => {
+          if (table !== 'payment_requests') return originalFrom(table);
+          let isDelete = false;
+          const q = { select: () => q, order: () => q,
+            eq: (col, val) => { if (isDelete) deleted.push(col + '=' + val); return q; },
+            delete: () => { isDelete = true; return q; },
+            then: (resolve) => resolve({ data: isDelete ? [{ id: 'preq-del' }] : [], error: null }) };
+          return q;
+        };
+        window.confirm = () => false;
+        await deletePaymentRequest('preq-del');
+        if (deleted.length) throw new Error('terhapus padahal dibatalkan');
+        window.confirm = () => true;
+        await deletePaymentRequest('preq-del');
+        if (deleted.join() !== 'id=preq-del') throw new Error('delete salah: ' + deleted.join());
+      } finally {
+        sb.from = originalFrom; window.confirm = originalConfirm;
+        paymentReqCache = savedCache; regCodeCache = savedCodes;
+      }
+  });
+
   await step('REGRESI (audit 9 Okt 2026): approvePaymentRequest()/approveRenewalRequest()/rejectPaymentRequest() HARUS menyimpan processed_by_email (admin mana yang bertindak) -- dulu tidak ada kolom ini, tidak bisa dilacak kalau ada perselisihan approve/tolak dengan >1 admin', async () => {
     const originalFrom = sb.from;
     const originalRpc = sb.rpc;

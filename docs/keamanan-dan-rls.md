@@ -516,3 +516,11 @@ Verifikasi: `node --check` pada file yang diubah, suite Playwright
 penuh (206 langkah, 0 FAIL), termasuk test baru untuk guard ukuran file
 (`handleLogoFileChange()`/`insertNoteImage()` menolak file >15MB
 sebelum `FileReader` dipanggil).
+
+### Hapus permintaan pembayaran (khusus admin)
+
+```sql
+create policy "admin delete payment requests" on public.payment_requests
+  for delete to authenticated
+  using (((select auth.jwt()) ->> 'email') = 'mukhlispertama@gmail.com');
+```

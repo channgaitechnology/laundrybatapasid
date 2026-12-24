@@ -6,6 +6,11 @@ Log kronologis perbaikan, regresi, dan audit — dipindah dari README supaya pan
 
 <!-- isi-dipindah-dari-README -->
 
+## Tombol Hapus permintaan & perbaikan Tolak/Setujui (24 Desember 2026)
+
+- Tombol "Hapus" di "Permintaan Pembayaran Masuk" (permanen, dengan konfirmasi; policy DELETE khusus admin).
+- Tolak/Setujui gagal karena kolom `processed_by_email` belum ada di database; kolom sudah ditambahkan.
+
 ## Halaman landing publik untuk mesin pencari & AI (23 Desember 2026)
 
 - Halaman baru `aplikasi-kasir-laundry.html`: fitur, harga 5 paket (sama dengan `SUBSCRIPTION_PLANS`),
