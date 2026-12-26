@@ -11,6 +11,18 @@ Log kronologis perbaikan, regresi, dan audit — dipindah dari README supaya pan
 - Tombol "Hapus" di "Permintaan Pembayaran Masuk" (permanen, dengan konfirmasi; policy DELETE khusus admin).
 - Tolak/Setujui gagal karena kolom `processed_by_email` belum ada di database; kolom sudah ditambahkan.
 
+## Diskon di Pengeluaran (27 Desember 2026)
+
+- Form Catat Pengeluaran kini punya **Diskon (opsional)** seperti di Lacak Duit: boleh Rp atau %, plus tombol
+  diskon cepat 5/10/15/20/25/30/50% (ketuk lagi untuk batal), pratinjau Subtotal - Diskon dan label
+  "Jumlah (setelah diskon)". Diskon sama dengan/lebih besar dari subtotal ditolak.
+- Kolom `jumlah` tetap berarti uang yang benar-benar keluar (setelah diskon), jadi semua rekap/laporan
+  tidak berubah; `diskon` (Rp) disimpan terpisah dan tampil di daftar & riwayat edit.
+- **Butuh SQL sekali** (`docs/migrasi-database.md`): `alter table expenses add column if not exists diskon
+  numeric not null default 0;`. Kolom `diskon` hanya dikirim kalau > 0 (atau saat mengosongkan diskon lama),
+  jadi app tetap jalan normal sebelum SQL dijalankan, selama belum ada yang memakai diskon.
+- `sw.js` -> `laundry-batapas-v25`. Cek DoS: tanpa endpoint/query baru; diskon hanya angka di form yang sudah ada.
+
 ## Halaman landing publik untuk mesin pencari & AI (23 Desember 2026)
 
 - Halaman baru `aplikasi-kasir-laundry.html`: fitur, harga 5 paket (sama dengan `SUBSCRIPTION_PLANS`),

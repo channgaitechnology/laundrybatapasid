@@ -135,6 +135,9 @@ const I18N_EN = {
   'Kelola Kategori': 'Manage Categories',
   'Katalog Barang': 'Item Catalog',
   'Jumlah (Qty × Harga)': 'Amount (Qty × Price)',
+  'Jumlah (setelah diskon)': 'Amount (after discount)',
+  'Subtotal': 'Subtotal',
+  'Diskon tidak boleh melebihi atau sama dengan jumlah': 'Discount cannot be equal to or exceed the amount',
   'Berbagi file tidak didukung browser ini -- file diunduh ulang ke folder Download sebagai gantinya.': "Sharing isn't supported on this browser -- the file was downloaded to your Downloads folder instead.",
 
   /* ---------- Tab bar ---------- */

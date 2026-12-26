@@ -64,6 +64,16 @@ policy asli di project Supabase Anda ternyata berbeda. Sebelum tabel ini
 dibuat, tab Pengeluaran tetap terbuka tapi simpan/hapus pengeluaran akan
 gagal dengan toast error (fitur lain di app tidak terpengaruh).
 
+Fitur **diskon pada Pengeluaran** (Rp atau %, dengan tombol diskon cepat) butuh
+satu kolom tambahan di tabel `expenses` — jalankan sekali di Supabase SQL
+Editor (aman, tidak menghapus data; sebelum dijalankan app tetap jalan normal
+karena kolom `diskon` hanya dikirim kalau ada isinya). Kolom `jumlah` tetap
+berarti total SETELAH diskon, jadi rekap/laporan tidak berubah:
+
+```sql
+alter table expenses add column if not exists diskon numeric not null default 0;
+```
+
 Fitur **nota pengeluaran per item + katalog barang/jasa** (nama barang/jasa,
 qty, satuan, harga/satuan, dengan saran otomatis seperti Transaksi Baru)
 butuh 4 kolom tambahan di tabel `expenses` yang sudah dibuat di atas, plus
