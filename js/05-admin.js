@@ -740,7 +740,7 @@ function mapExpenseRow(row){
     id: row.id, tanggal: row.tanggal, nama: row.nama || row.kategori || '-',
     qty: row.qty!=null ? Number(row.qty) : null, satuan: row.satuan || '',
     harga: row.harga!=null ? Number(row.harga) : null,
-    jumlah: Number(row.jumlah)||0, kategori: row.kategori || t('Lain-lain'), catatan: row.catatan||'',
+    jumlah: Number(row.jumlah)||0, diskon: Number(row.diskon)||0, kategori: row.kategori || t('Lain-lain'), catatan: row.catatan||'',
     toko: row.toko || '',
     outletId: row.outlet_id!=null ? String(row.outlet_id) : null
   };

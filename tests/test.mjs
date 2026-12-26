@@ -3837,6 +3837,53 @@ const result = await page.evaluate(async () => {
     } finally { sb.from = originalFrom; }
   });
 
+  await step('Pengeluaran: diskon Rp & % (jumlah tersimpan = setelah diskon), tombol diskon cepat, tidak dikirim kalau 0, ditolak kalau >= subtotal', async () => {
+    const set = (id, v) => { document.getElementById(id).value = v; };
+    const originalFrom = sb.from; let sent = null;
+    const savedExpenses = expenses;
+    try {
+      expenses = [];
+      sb.from = (table) => {
+        if (table !== 'expenses') return originalFrom(table);
+        const q = { insert: (row) => { sent = row; return q; }, select: () => q, single: () => Promise.resolve({ data: { id: 'x-disk-' + Math.random(), ...sent }, error: null }) };
+        return q;
+      };
+      const fill = () => { set('expTanggal', '2026-08-07'); set('expNama', 'Deterjen'); set('expQty', '2'); set('expHarga', '50000'); set('expKategori', 'Deterjen'); set('expToko', ''); };
+      // 1) diskon Rp
+      fill(); set('expDiskon', '10000'); set('expDiskonTipe', 'rp'); updateExpenseSubtotalPreview();
+      if (!/90\.000|90,000/.test(document.getElementById('expJumlahPreview').textContent)) throw new Error('pratinjau harus 90.000, got ' + document.getElementById('expJumlahPreview').textContent);
+      if (document.getElementById('expDiskonInfo').hidden) throw new Error('info subtotal/diskon harus tampil');
+      await submitExpense();
+      if (sent.jumlah !== 90000 || sent.diskon !== 10000) throw new Error('Rp: jumlah 90000 & diskon 10000, got ' + JSON.stringify(sent));
+      if (document.getElementById('expDiskon').value !== '') throw new Error('kolom diskon harus kosong setelah simpan');
+      // 2) diskon % lewat tombol cepat (20% dari 100.000 = 20.000), ketuk lagi = batal
+      fill(); applyExpenseDiscountChip(20);
+      if (document.getElementById('expDiskonTipe').value !== 'pct' || document.getElementById('expDiskon').value !== '20') throw new Error('chip 20% harus mengisi 20 + tipe %');
+      if (!document.querySelector('#expDiskonChips .exp-dc-chip[data-pct="20"]').classList.contains('active')) throw new Error('chip 20% harus aktif');
+      applyExpenseDiscountChip(20);
+      if (document.getElementById('expDiskon').value !== '') throw new Error('ketuk chip aktif harus membatalkan diskon');
+      applyExpenseDiscountChip(20);
+      await submitExpense();
+      if (sent.jumlah !== 80000 || sent.diskon !== 20000) throw new Error('%: jumlah 80000 & diskon 20000, got ' + JSON.stringify(sent));
+      // 3) tanpa diskon: kolom diskon TIDAK ikut dikirim (aman sebelum migrasi)
+      fill(); sent = null; await submitExpense();
+      if (!sent || 'diskon' in sent || sent.jumlah !== 100000) throw new Error('tanpa diskon: jangan kirim kolom diskon, got ' + JSON.stringify(sent));
+      // 4) diskon >= subtotal ditolak, tidak menyimpan
+      fill(); set('expDiskon', '100000'); set('expDiskonTipe', 'rp'); sent = null; const n = expenses.length;
+      await submitExpense();
+      if (sent !== null || expenses.length !== n) throw new Error('diskon sama dengan subtotal harus ditolak');
+      fill(); set('expDiskon', '100'); set('expDiskonTipe', 'pct'); sent = null;
+      await submitExpense();
+      if (sent !== null) throw new Error('diskon 100% harus ditolak');
+      // 5) edit: kolom diskon terisi dari data, bisa dikosongkan (diskon: 0 dikirim)
+      const row = expenses.find(e => e.diskon === 20000);
+      editExpense(row.id);
+      if (document.getElementById('expDiskon').value !== '20000') throw new Error('edit harus mengisi diskon 20000');
+      cancelExpenseEdit();
+      if (document.getElementById('expDiskon').value !== '') throw new Error('batal edit harus mengosongkan diskon');
+    } finally { sb.from = originalFrom; expenses = savedExpenses; cancelExpenseEdit(); }
+  });
+
   await step('Pengeluaran: editExpense()+submitExpense() mengubah baris yang ada (UPDATE, bukan baris baru) dan mencatat riwayat edit', async () => {
     const originalFrom = sb.from;
     const saved = expenses;

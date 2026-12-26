@@ -258,6 +258,14 @@
   .exp-main{min-width:0;}
   /* Kotak "Jumlah" (Qty x Harga) di form Catat: dibuat jelas sebagai hasil hitung otomatis,
      bukan judul bagian, dan diberi jarak dari kolom Kategori di bawahnya. */
+  .exp-diskon-wrap{ display:flex; gap:8px; }
+  .exp-diskon-wrap input{ flex:1; min-width:0; }
+  .exp-diskon-wrap select{ width:72px; flex:none; }
+  .exp-diskon-chips{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:8px 0 2px; }
+  .exp-dc-label{ font-size:12px; color:var(--ink-soft); margin-right:2px; }
+  .exp-dc-chip{ border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:999px; padding:6px 12px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit; }
+  .exp-dc-chip.active{ background:#1AA7EC; border-color:#1AA7EC; color:#fff; }
+  .exp-diskon-info{ font-size:12.5px; color:var(--ink-soft); margin:6px 0 0; }
   .total-line.exp-jumlah{background:var(--mist);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:12px 0 4px;font-size:15px;}
   .exp-form-actions{display:flex;gap:8px;margin:2px 0 6px;}
   .exp-form-actions .btn{flex:1;width:auto;padding:8px 6px;font-size:12.5px;}
@@ -1250,7 +1258,14 @@
       </div>
       <label for="expHarga">Harga / Satuan (Rp)</label>
       <input autocomplete="off" id="expHarga" type="number" min="0" placeholder="cth. 30000" oninput="updateExpenseSubtotalPreview()">
-      <div class="total-line exp-jumlah"><span>Jumlah (Qty × Harga)</span><span id="expJumlahPreview">Rp0</span></div>
+      <label for="expDiskon">Diskon (opsional)</label>
+      <div class="exp-diskon-wrap">
+        <input autocomplete="off" id="expDiskon" type="number" min="0" step="any" inputmode="decimal" placeholder="0" oninput="updateExpenseSubtotalPreview()">
+        <select id="expDiskonTipe" aria-label="Jenis diskon" onchange="updateExpenseSubtotalPreview()"><option value="rp">Rp</option><option value="pct">%</option></select>
+      </div>
+      <div class="exp-diskon-chips" id="expDiskonChips" role="group" aria-label="Pilihan diskon persen"><span class="exp-dc-label">Diskon cepat:</span><button type="button" class="exp-dc-chip" data-pct="5" onclick="applyExpenseDiscountChip(5)">5%</button><button type="button" class="exp-dc-chip" data-pct="10" onclick="applyExpenseDiscountChip(10)">10%</button><button type="button" class="exp-dc-chip" data-pct="15" onclick="applyExpenseDiscountChip(15)">15%</button><button type="button" class="exp-dc-chip" data-pct="20" onclick="applyExpenseDiscountChip(20)">20%</button><button type="button" class="exp-dc-chip" data-pct="25" onclick="applyExpenseDiscountChip(25)">25%</button><button type="button" class="exp-dc-chip" data-pct="30" onclick="applyExpenseDiscountChip(30)">30%</button><button type="button" class="exp-dc-chip" data-pct="50" onclick="applyExpenseDiscountChip(50)">50%</button></div>
+      <div class="exp-diskon-info" id="expDiskonInfo" hidden></div>
+      <div class="total-line exp-jumlah"><span id="expJumlahLabel">Jumlah (Qty × Harga)</span><span id="expJumlahPreview">Rp0</span></div>
 
       <label for="expKategori">Kategori</label>
       <div style="position:relative;">

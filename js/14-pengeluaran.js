@@ -23,10 +23,46 @@ function selectExpenseCatalogSuggest(id){
   updateExpenseSubtotalPreview();
 }
 attachSuggestKeyNav('expNama','expNamaSuggestBox');
-function updateExpenseSubtotalPreview(){
+/* Hitung harga pengeluaran dari isian form: subtotal (Qty x Harga), diskon, dan jumlah akhir.
+   Diskon boleh Rp atau %. KOLOM `jumlah` yang tersimpan = jumlah SETELAH diskon (uang yang
+   benar-benar keluar), jadi semua rekap/laporan yang menjumlahkan `jumlah` tetap benar tanpa
+   diubah -- sama seperti Lacak Duit. `diskon` (Rp) disimpan terpisah sebagai keterangan. */
+function readExpensePricing(){
   const qty = parseFloat(document.getElementById('expQty').value) || 0;
   const harga = parseFloat(document.getElementById('expHarga').value) || 0;
-  document.getElementById('expJumlahPreview').textContent = rupiah(qty*harga);
+  const gross = qty*harga;
+  const disc = parseFloat(document.getElementById('expDiskon').value) || 0;
+  const tipe = document.getElementById('expDiskonTipe').value;
+  let diskon = 0;
+  if(disc > 0) diskon = tipe === 'pct' ? Math.round(gross*Math.min(disc,100)/100) : Math.round(disc);
+  const jumlah = diskon > 0 ? Math.round(gross - diskon) : gross;
+  return { qty, harga, gross, diskon, jumlah };
+}
+function updateExpenseSubtotalPreview(){
+  const pr = readExpensePricing();
+  document.getElementById('expJumlahPreview').textContent = rupiah(Math.max(pr.jumlah,0));
+  document.getElementById('expJumlahLabel').textContent = pr.diskon > 0 ? t('Jumlah (setelah diskon)') : t('Jumlah (Qty × Harga)');
+  const info = document.getElementById('expDiskonInfo');
+  if(pr.diskon > 0 && pr.gross > 0){
+    info.hidden = false;
+    info.textContent = `${t('Subtotal')} ${rupiah(pr.gross)} · ${t('Diskon')} − ${rupiah(pr.diskon)}`;
+  } else {
+    info.hidden = true;
+  }
+  const tipe = document.getElementById('expDiskonTipe').value;
+  const val = parseFloat(document.getElementById('expDiskon').value);
+  document.querySelectorAll('#expDiskonChips .exp-dc-chip').forEach(c=>{
+    c.classList.toggle('active', tipe === 'pct' && val === Number(c.dataset.pct));
+  });
+}
+/* Tombol diskon cepat (5%-50%): ketuk lagi untuk membatalkan. */
+function applyExpenseDiscountChip(pct){
+  const input = document.getElementById('expDiskon');
+  const tipe = document.getElementById('expDiskonTipe');
+  const sudahAktif = tipe.value === 'pct' && parseFloat(input.value) === pct;
+  if(sudahAktif){ input.value = ''; tipe.value = 'rp'; }
+  else { tipe.value = 'pct'; input.value = pct; }
+  updateExpenseSubtotalPreview();
 }
 /* Kategori bawaan yang "dihapus" user disembunyikan lewat daftar ini
    (disimpan per toko di perangkat ini) -- kategori bawaan itu hardcode di
@@ -196,6 +232,8 @@ function clearExpenseForm(){
   document.getElementById('expNama').value = '';
   document.getElementById('expQty').value = '1';
   document.getElementById('expHarga').value = '';
+  document.getElementById('expDiskon').value = '';
+  document.getElementById('expDiskonTipe').value = 'rp';
   document.getElementById('expCatatan').value = '';
   updateExpenseSubtotalPreview();
 }
@@ -244,6 +282,8 @@ function editExpense(id){
   }
   if(exp.satuan) sat.value = exp.satuan;
   document.getElementById('expHarga').value = exp.harga!=null ? exp.harga : '';
+  document.getElementById('expDiskon').value = exp.diskon>0 ? exp.diskon : '';
+  document.getElementById('expDiskonTipe').value = 'rp';
   document.getElementById('expKategori').value = exp.kategori || '';
   document.getElementById('expToko').value = exp.toko || '';
   document.getElementById('expCatatan').value = exp.catatan || '';
@@ -262,9 +302,11 @@ async function submitExpense(){
   const kategori = document.getElementById('expKategori').value.trim().slice(0,60) || t('Lain-lain');
   const toko = document.getElementById('expToko').value.trim().slice(0,80);
   const catatan = document.getElementById('expCatatan').value.trim();
-  const jumlah = qty*harga;
+  const pr = readExpensePricing();
+  const diskon = pr.diskon, jumlah = pr.jumlah;
   if(!nama){ showToast(t('Isi nama barang/jasa yang dibeli')); return; }
-  if(jumlah<=0){ showToast(t('Isi qty dan harga dengan benar')); return; }
+  if(pr.gross<=0){ showToast(t('Isi qty dan harga dengan benar')); return; }
+  if(jumlah<=0){ showToast(t('Diskon tidak boleh melebihi atau sama dengan jumlah')); return; }
 
   /* ---- Mode EDIT ---- */
   if(editingExpenseId){
@@ -279,6 +321,9 @@ async function submitExpense(){
     // isinya (untuk mengosongkan), supaya edit tetap jalan walau migrasi
     // kolom belum dijalankan.
     if(toko || exp.toko) updatePayload.toko = toko || null;
+    // Kolom `diskon` baru -- sama seperti `toko`: hanya dikirim kalau ada isinya atau sebelumnya
+    // ada isinya (untuk mengosongkan), supaya edit tetap jalan walau migrasi kolom belum dijalankan.
+    if(diskon > 0 || exp.diskon > 0) updatePayload.diskon = diskon > 0 ? diskon : 0;
     const { data, error } = await sb.from('expenses').update(updatePayload).eq('id', exp.id).select().single();
     if(error){
       showToast(t('Gagal menyimpan perubahan pengeluaran'));
@@ -290,7 +335,7 @@ async function submitExpense(){
     const fields = [
       ['tanggal', t('Tanggal'), v=>fmtDate(v)], ['nama', t('Nama Barang/Jasa'), v=>v||'-'],
       ['qty', t('Qty'), v=>String(v??'-')], ['satuan', t('Satuan'), v=>v||'-'],
-      ['harga', t('Harga / Satuan'), v=>rupiah(v||0)], ['kategori', t('Kategori'), v=>v||'-'],
+      ['harga', t('Harga / Satuan'), v=>rupiah(v||0)], ['diskon', t('Diskon'), v=>rupiah(v||0)], ['kategori', t('Kategori'), v=>v||'-'],
       ['toko', t('Nama Toko / Tempat Bayar'), v=>v||'-'], ['catatan', t('Catatan'), v=>v||'-']
     ];
     const changes = fields.filter(([k])=>String(before[k]??'')!==String(exp[k]??''))
@@ -307,9 +352,10 @@ async function submitExpense(){
   const insertPayload = {
     user_id: shopOwnerId, tanggal, nama, qty, satuan, harga, jumlah, kategori, catatan,
     ...(toko ? { toko } : {}),
+    ...(diskon > 0 ? { diskon } : {}),
     ...(currentOutletId ? { outlet_id: currentOutletId } : {})
   };
-  const localRow = (id)=>({ id, tanggal, nama, qty: Number(qty)||0, satuan, harga: Number(harga)||0, jumlah: Number(jumlah)||0, kategori, catatan, toko, outletId: currentOutletId ? String(currentOutletId) : null });
+  const localRow = (id)=>({ id, tanggal, nama, qty: Number(qty)||0, satuan, harga: Number(harga)||0, jumlah: Number(jumlah)||0, diskon: diskon||0, kategori, catatan, toko, outletId: currentOutletId ? String(currentOutletId) : null });
 
   if(offlineMode || navigator.onLine === false){
     expenses.push(localRow('off_exp_' + Date.now() + '_' + Math.random().toString(36).slice(2,8)));
@@ -363,6 +409,7 @@ async function deleteExpense(id){
         user_id: shopOwnerId, tanggal: exp.tanggal, nama: exp.nama, qty: exp.qty, satuan: exp.satuan,
         harga: exp.harga, jumlah: exp.jumlah, kategori: exp.kategori, catatan: exp.catatan,
         ...(exp.toko ? { toko: exp.toko } : {}),
+        ...(exp.diskon > 0 ? { diskon: exp.diskon } : {}),
         ...(exp.outletId ? { outlet_id: exp.outletId } : {})
       }).select().single();
       if(err2){ showToast(t('Gagal mengembalikan pengeluaran')); return; }
@@ -442,6 +489,7 @@ function renderExpenseList(){
           <span class="trx-total" style="color:var(--warn);">-${rupiah(e.jumlah)}</span>
         </div>
         ${e.qty ? `<div class="trx-meta">${e.qty} ${escapeHTML(e.satuan||'')} x ${rupiah(e.harga||0)}</div>` : ''}
+        ${e.diskon>0 ? `<div class="trx-meta">${escapeHTML(t('Diskon'))} − ${rupiah(e.diskon)}</div>` : ''}
         ${e.toko ? `<div class="trx-meta">🏪 ${escapeHTML(e.toko)}</div>` : ''}
         ${e.catatan ? `<div class="trx-meta">${escapeHTML(e.catatan)}</div>` : ''}
         <div class="trx-actions">
@@ -641,6 +689,7 @@ function renderExpenseCategoryRecap(list){
         <div style="min-width:0;">
           <div><b>${escapeHTML(e.nama||'-')}</b> <span style="color:var(--ink-soft);">· ${escapeHTML(fmtDate(e.tanggal))}</span></div>
           ${e.qty ? `<div style="color:var(--ink-soft);">${escapeHTML(String(e.qty))} ${escapeHTML(e.satuan||'')} x ${rupiah(e.harga||0)}</div>` : ''}
+          ${e.diskon>0 ? `<div style="color:var(--ink-soft);">${escapeHTML(t('Diskon'))} − ${rupiah(e.diskon)}</div>` : ''}
           ${e.toko ? `<div style="color:var(--ink-soft);">🏪 ${escapeHTML(e.toko)}</div>` : ''}
           ${e.catatan ? `<div style="color:var(--ink-soft);">${escapeHTML(e.catatan)}</div>` : ''}
         </div>
@@ -880,6 +929,7 @@ attachFormGridNav([
   ['expNama'],
   ['expQty','expSatuan'],
   ['expHarga'],
+  ['expDiskon','expDiskonTipe'],
   ['expKategori'],
   ['expToko'],
   ['expCatatan'],
