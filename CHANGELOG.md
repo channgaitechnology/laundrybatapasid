@@ -11,6 +11,15 @@ Log kronologis perbaikan, regresi, dan audit — dipindah dari README supaya pan
 - Tombol "Hapus" di "Permintaan Pembayaran Masuk" (permanen, dengan konfirmasi; policy DELETE khusus admin).
 - Tolak/Setujui gagal karena kolom `processed_by_email` belum ada di database; kolom sudah ditambahkan.
 
+## Form Pengeluaran 3 kolom & hapus diskon cepat (27 Desember 2026)
+
+- Form Catat Pengeluaran ditata 3 kolom sama lebar di layar lebar (2 kolom di HP) seperti Lacak Duit:
+  [Tanggal, Nama, Qty] / [Satuan, Harga, Diskon] / [Kategori, Toko, Catatan]. Urutan isian & Enter tetap
+  Tanggal -> Nama -> Qty -> Satuan -> Harga -> Diskon -> Kategori -> Toko -> Catatan; Home/End/PageUp/PageDown
+  mengikuti tata letak baru.
+- Tombol "Diskon cepat" (5-50%) dihapus; diskon tetap bisa diisi Rp atau %.
+- `sw.js` -> `laundry-batapas-v26`. Cek DoS: hanya tata letak.
+
 ## Diskon di Pengeluaran (27 Desember 2026)
 
 - Form Catat Pengeluaran kini punya **Diskon (opsional)** seperti di Lacak Duit: boleh Rp atau %, plus tombol

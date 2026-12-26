@@ -49,20 +49,6 @@ function updateExpenseSubtotalPreview(){
   } else {
     info.hidden = true;
   }
-  const tipe = document.getElementById('expDiskonTipe').value;
-  const val = parseFloat(document.getElementById('expDiskon').value);
-  document.querySelectorAll('#expDiskonChips .exp-dc-chip').forEach(c=>{
-    c.classList.toggle('active', tipe === 'pct' && val === Number(c.dataset.pct));
-  });
-}
-/* Tombol diskon cepat (5%-50%): ketuk lagi untuk membatalkan. */
-function applyExpenseDiscountChip(pct){
-  const input = document.getElementById('expDiskon');
-  const tipe = document.getElementById('expDiskonTipe');
-  const sudahAktif = tipe.value === 'pct' && parseFloat(input.value) === pct;
-  if(sudahAktif){ input.value = ''; tipe.value = 'rp'; }
-  else { tipe.value = 'pct'; input.value = pct; }
-  updateExpenseSubtotalPreview();
 }
 /* Kategori bawaan yang "dihapus" user disembunyikan lewat daftar ini
    (disimpan per toko di perangkat ini) -- kategori bawaan itu hardcode di
@@ -925,14 +911,9 @@ async function confirmDeleteExpenseCategory(i){
    ArrowUp/Down = pilih saran. Dipasang SETELAH attachSuggestKeyNav() di atas
    supaya Enter saat memilih saran tidak ikut pindah kolom. */
 attachFormGridNav([
-  ['expTanggal'],
-  ['expNama'],
-  ['expQty','expSatuan'],
-  ['expHarga'],
-  ['expDiskon','expDiskonTipe'],
-  ['expKategori'],
-  ['expToko'],
-  ['expCatatan'],
+  ['expTanggal','expNama','expQty'],
+  ['expSatuan','expHarga','expDiskon'],
+  ['expKategori','expToko','expCatatan'],
 ], function(){
   Promise.resolve(submitExpense()).then(()=>{ const n = document.getElementById('expNama'); if(n) n.focus(); });
 });

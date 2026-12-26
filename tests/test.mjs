@@ -3837,7 +3837,7 @@ const result = await page.evaluate(async () => {
     } finally { sb.from = originalFrom; }
   });
 
-  await step('Pengeluaran: diskon Rp & % (jumlah tersimpan = setelah diskon), tombol diskon cepat, tidak dikirim kalau 0, ditolak kalau >= subtotal', async () => {
+  await step('Pengeluaran: diskon Rp & % (jumlah tersimpan = setelah diskon), tidak dikirim kalau 0, ditolak kalau >= subtotal', async () => {
     const set = (id, v) => { document.getElementById(id).value = v; };
     const originalFrom = sb.from; let sent = null;
     const savedExpenses = expenses;
@@ -3856,13 +3856,10 @@ const result = await page.evaluate(async () => {
       await submitExpense();
       if (sent.jumlah !== 90000 || sent.diskon !== 10000) throw new Error('Rp: jumlah 90000 & diskon 10000, got ' + JSON.stringify(sent));
       if (document.getElementById('expDiskon').value !== '') throw new Error('kolom diskon harus kosong setelah simpan');
-      // 2) diskon % lewat tombol cepat (20% dari 100.000 = 20.000), ketuk lagi = batal
-      fill(); applyExpenseDiscountChip(20);
-      if (document.getElementById('expDiskonTipe').value !== 'pct' || document.getElementById('expDiskon').value !== '20') throw new Error('chip 20% harus mengisi 20 + tipe %');
-      if (!document.querySelector('#expDiskonChips .exp-dc-chip[data-pct="20"]').classList.contains('active')) throw new Error('chip 20% harus aktif');
-      applyExpenseDiscountChip(20);
-      if (document.getElementById('expDiskon').value !== '') throw new Error('ketuk chip aktif harus membatalkan diskon');
-      applyExpenseDiscountChip(20);
+      // 2) diskon % diketik langsung (20% dari 100.000 = 20.000); tombol diskon cepat sudah dihapus
+      if (document.getElementById('expDiskonChips') || document.querySelector('.exp-dc-chip') || typeof applyExpenseDiscountChip !== 'undefined') throw new Error('tombol diskon cepat harus sudah dihapus');
+      fill(); set('expDiskon', '20'); set('expDiskonTipe', 'pct'); updateExpenseSubtotalPreview();
+      if (!/80\.000|80,000/.test(document.getElementById('expJumlahPreview').textContent)) throw new Error('pratinjau 20% harus 80.000');
       await submitExpense();
       if (sent.jumlah !== 80000 || sent.diskon !== 20000) throw new Error('%: jumlah 80000 & diskon 20000, got ' + JSON.stringify(sent));
       // 3) tanpa diskon: kolom diskon TIDAK ikut dikirim (aman sebelum migrasi)
@@ -4079,16 +4076,34 @@ const result = await page.evaluate(async () => {
     } finally { cancelExpenseEdit(); expenses = saved; showExpenseTab('catat'); }
   });
 
+  await step('Pengeluaran: form 3 kolom sama lebar di layar lebar (seperti Lacak Duit), 2 kolom di HP, urutan isian terjaga', async () => {
+    showExpenseTab('catat');
+    const grid = document.querySelector('.exp-grid3');
+    if (!grid) throw new Error('.exp-grid3 harus ada');
+    const cols = getComputedStyle(grid).gridTemplateColumns.split(' ');
+    if (window.innerWidth > 560) {
+      if (cols.length !== 3) throw new Error('harus 3 kolom di layar lebar, got ' + cols.length);
+      const w = cols.map(parseFloat);
+      if (Math.max(...w) - Math.min(...w) > 1) throw new Error('3 kolom harus sama lebar (toleransi 1px): ' + cols.join(' '));
+    } else if (cols.length !== 2) throw new Error('harus 2 kolom di HP, got ' + cols.length);
+    const urutan = [...grid.querySelectorAll('input:not([type=hidden]), select')].filter(e => e.id).map(e => e.id).filter(id => id !== 'expDiskonTipe');
+    const harapan = ['expTanggal','expNama','expQty','expSatuan','expHarga','expDiskon','expKategori','expToko','expCatatan'];
+    if (JSON.stringify(urutan) !== JSON.stringify(harapan)) throw new Error('urutan isian berubah: ' + urutan.join(','));
+  });
+
   await step('Pengeluaran: navigasi keyboard Enter/Home/End/PageUp/PageDown sama seperti form Transaksi', async () => {
     const press = (id, key) => { const el = document.getElementById(id); el.focus(); el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })); return document.activeElement && document.activeElement.id; };
-    if (press('expTanggal', 'Enter') !== 'expNama') throw new Error('Enter di Tanggal harus ke Nama');
-    if (press('expQty', 'End') !== 'expSatuan') throw new Error('End di Qty harus ke Satuan');
-    if (press('expSatuan', 'Home') !== 'expQty') throw new Error('Home di Satuan harus ke Qty');
-    if (press('expQty', 'Enter') !== 'expSatuan') throw new Error('Enter di Qty harus ke Satuan');
-    if (press('expNama', 'PageDown') !== 'expQty') throw new Error('PageDown di Nama harus ke baris Qty/Satuan');
-    if (press('expHarga', 'PageUp') !== 'expQty') throw new Error('PageUp di Harga harus ke baris Qty/Satuan');
-    if (press('expKategori', 'Enter') !== 'expToko') throw new Error('Enter di Kategori harus ke Toko');
-    if (press('expToko', 'Enter') !== 'expCatatan') throw new Error('Enter di Toko harus ke Catatan');
+    // Tata letak 3 kolom: [Tanggal Nama Qty] / [Satuan Harga Diskon] / [Kategori Toko Catatan]; urutan Enter tetap Tanggal->Nama->Qty->Satuan->Harga->Diskon->Kategori->Toko->Catatan
+    const alur = [['expTanggal','expNama'],['expNama','expQty'],['expQty','expSatuan'],['expSatuan','expHarga'],['expHarga','expDiskon'],['expDiskon','expKategori'],['expKategori','expToko'],['expToko','expCatatan']];
+    for (const [dari, ke] of alur) if (press(dari, 'Enter') !== ke) throw new Error('Enter di ' + dari + ' harus ke ' + ke);
+    if (press('expTanggal', 'End') !== 'expNama') throw new Error('End di Tanggal harus ke Nama');
+    if (press('expNama', 'Home') !== 'expTanggal') throw new Error('Home di Nama harus ke Tanggal');
+    if (press('expSatuan', 'End') !== 'expHarga') throw new Error('End di Satuan harus ke Harga');
+    if (press('expHarga', 'Home') !== 'expSatuan') throw new Error('Home di Harga harus ke Satuan');
+    if (press('expNama', 'PageDown') !== 'expHarga') throw new Error('PageDown di Nama harus ke Harga (kolom tengah baris 2)');
+    if (press('expHarga', 'PageUp') !== 'expNama') throw new Error('PageUp di Harga harus ke Nama');
+    if (press('expQty', 'PageDown') !== 'expDiskon') throw new Error('PageDown di Qty harus ke Diskon');
+    if (press('expHarga', 'PageDown') !== 'expToko') throw new Error('PageDown di Harga harus ke Toko');
   });
 
   await step('Layanan Tambahan Tempo/Bulanan: Enter/Home/End/PageUp/PageDown berfungsi seperti Transaksi, Enter di Harga menambahkan layanan', async () => {

@@ -261,10 +261,10 @@
   .exp-diskon-wrap{ display:flex; gap:8px; }
   .exp-diskon-wrap input{ flex:1; min-width:0; }
   .exp-diskon-wrap select{ width:72px; flex:none; }
-  .exp-diskon-chips{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:8px 0 2px; }
-  .exp-dc-label{ font-size:12px; color:var(--ink-soft); margin-right:2px; }
-  .exp-dc-chip{ border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:999px; padding:6px 12px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit; }
-  .exp-dc-chip.active{ background:#1AA7EC; border-color:#1AA7EC; color:#fff; }
+  .exp-grid3{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+  .exp-grid3 .exp-cell{ min-width:0; }
+  .exp-grid3 .exp-cell > input, .exp-grid3 .exp-cell > select{ width:100%; }
+  @media (max-width:560px){ .exp-grid3{ grid-template-columns:1fr 1fr; } .exp-grid3 .exp-full{ grid-column:1 / -1; } }
   .exp-diskon-info{ font-size:12.5px; color:var(--ink-soft); margin:6px 0 0; }
   .total-line.exp-jumlah{background:var(--mist);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:12px 0 4px;font-size:15px;}
   .exp-form-actions{display:flex;gap:8px;margin:2px 0 6px;}
@@ -1229,22 +1229,17 @@
         <button type="button" class="btn btn-ghost btn-sm" onclick="openExpenseCatalog()">📋 Katalog Barang</button>
       </div>
       <div id="expEditBanner" style="display:none;background:#FFF6E0;border:1px solid #F0D58A;border-radius:10px;padding:8px 10px;font-size:12.5px;margin:6px 0;">✏️ Sedang mengedit pengeluaran — ubah lalu tekan <b>Simpan Perubahan</b>.</div>
-      <label for="expTanggal">Tanggal</label>
-      <input autocomplete="off" id="expTanggal" type="date">
-
-      <label for="expNama">Nama Barang / Jasa</label>
-      <div style="position:relative;">
+      <div class="exp-grid3">
+        <div class="exp-cell exp-full"><label for="expTanggal">Tanggal</label>
+          <input autocomplete="off" id="expTanggal" type="date"></div>
+        <div class="exp-cell exp-full"><label for="expNama">Nama Barang / Jasa</label>
+          <div style="position:relative;">
         <input id="expNama" placeholder="cth. Sabun Cair 5L (pilih dari saran)" oninput="showExpenseCatalogSuggest()" onfocus="showExpenseCatalogSuggest()" onblur="hideExpenseCatalogSuggestDelayed()" autocomplete="off">
         <div id="expNamaSuggestBox" class="suggest-dropdown"></div>
-      </div>
-
-      <div class="row2">
-        <div>
-          <label for="expQty">Qty</label>
-          <input autocomplete="off" id="expQty" type="number" min="0" step="0.1" value="1" oninput="updateExpenseSubtotalPreview()">
-        </div>
-        <div>
-          <label for="expSatuan">Satuan</label>
+      </div></div>
+        <div class="exp-cell"><label for="expQty">Qty</label>
+          <input autocomplete="off" id="expQty" type="number" min="0" step="0.1" value="1" oninput="updateExpenseSubtotalPreview()"></div>
+        <div class="exp-cell"><label for="expSatuan">Satuan</label>
           <select id="expSatuan">
             <option>kg</option>
             <option>pcs</option>
@@ -1253,34 +1248,29 @@
             <option>m²</option>
             <option>liter</option>
             <option value="lainnya">lainnya</option>
-          </select>
-        </div>
-      </div>
-      <label for="expHarga">Harga / Satuan (Rp)</label>
-      <input autocomplete="off" id="expHarga" type="number" min="0" placeholder="cth. 30000" oninput="updateExpenseSubtotalPreview()">
-      <label for="expDiskon">Diskon (opsional)</label>
-      <div class="exp-diskon-wrap">
-        <input autocomplete="off" id="expDiskon" type="number" min="0" step="any" inputmode="decimal" placeholder="0" oninput="updateExpenseSubtotalPreview()">
-        <select id="expDiskonTipe" aria-label="Jenis diskon" onchange="updateExpenseSubtotalPreview()"><option value="rp">Rp</option><option value="pct">%</option></select>
-      </div>
-      <div class="exp-diskon-chips" id="expDiskonChips" role="group" aria-label="Pilihan diskon persen"><span class="exp-dc-label">Diskon cepat:</span><button type="button" class="exp-dc-chip" data-pct="5" onclick="applyExpenseDiscountChip(5)">5%</button><button type="button" class="exp-dc-chip" data-pct="10" onclick="applyExpenseDiscountChip(10)">10%</button><button type="button" class="exp-dc-chip" data-pct="15" onclick="applyExpenseDiscountChip(15)">15%</button><button type="button" class="exp-dc-chip" data-pct="20" onclick="applyExpenseDiscountChip(20)">20%</button><button type="button" class="exp-dc-chip" data-pct="25" onclick="applyExpenseDiscountChip(25)">25%</button><button type="button" class="exp-dc-chip" data-pct="30" onclick="applyExpenseDiscountChip(30)">30%</button><button type="button" class="exp-dc-chip" data-pct="50" onclick="applyExpenseDiscountChip(50)">50%</button></div>
-      <div class="exp-diskon-info" id="expDiskonInfo" hidden></div>
-      <div class="total-line exp-jumlah"><span id="expJumlahLabel">Jumlah (Qty × Harga)</span><span id="expJumlahPreview">Rp0</span></div>
-
-      <label for="expKategori">Kategori</label>
-      <div style="position:relative;">
+          </select></div>
+        <div class="exp-cell exp-full"><label for="expHarga">Harga / Satuan (Rp)</label>
+          <input autocomplete="off" id="expHarga" type="number" min="0" placeholder="cth. 30000" oninput="updateExpenseSubtotalPreview()"></div>
+        <div class="exp-cell exp-full"><label for="expDiskon">Diskon (opsional)</label>
+          <div class="exp-diskon-wrap">
+            <input autocomplete="off" id="expDiskon" type="number" min="0" step="any" inputmode="decimal" placeholder="0" oninput="updateExpenseSubtotalPreview()">
+            <select id="expDiskonTipe" aria-label="Jenis diskon" onchange="updateExpenseSubtotalPreview()"><option value="rp">Rp</option><option value="pct">%</option></select>
+          </div></div>
+        <div class="exp-cell exp-full"><label for="expKategori">Kategori</label>
+          <div style="position:relative;">
         <input id="expKategori" maxlength="60" placeholder="cth. Listrik, Gaji Karyawan, ... (bisa tambah baru)" oninput="showExpKategoriSuggest()" onfocus="showExpKategoriSuggest()" onblur="hideExpKategoriSuggestDelayed()" autocomplete="off">
         <div id="expKategoriSuggestBox" class="suggest-dropdown"></div>
-      </div>
-
-      <label for="expToko">Nama Toko / Tempat Bayar (opsional)</label>
-      <div style="position:relative;">
+      </div></div>
+        <div class="exp-cell exp-full"><label for="expToko">Nama Toko / Tempat Bayar (opsional)</label>
+          <div style="position:relative;">
         <input id="expToko" maxlength="80" placeholder="cth. Toko Sinar Jaya, PLN, Agen Gas Pak Budi" oninput="showExpTokoSuggest()" onfocus="showExpTokoSuggest()" onblur="hideExpTokoSuggestDelayed()" autocomplete="off">
         <div id="expTokoSuggestBox" class="suggest-dropdown"></div>
+      </div></div>
+        <div class="exp-cell exp-full"><label for="expCatatan">Catatan (opsional)</label>
+          <input autocomplete="off" id="expCatatan" placeholder="cth. Bayar listrik bulan Agustus"></div>
       </div>
-
-      <label for="expCatatan">Catatan (opsional)</label>
-      <input autocomplete="off" id="expCatatan" placeholder="cth. Bayar listrik bulan Agustus">
+      <div class="exp-diskon-info" id="expDiskonInfo" hidden></div>
+      <div class="total-line exp-jumlah"><span id="expJumlahLabel">Jumlah (Qty × Harga)</span><span id="expJumlahPreview">Rp0</span></div>
       <button class="btn btn-primary" style="margin-top:10px;" id="expSubmitBtn" onclick="submitExpense()">+ Simpan Pengeluaran</button>
       <button class="btn btn-ghost" style="margin-top:8px;display:none;" id="expCancelBtn" onclick="cancelExpenseEdit()">Batal Edit</button>
     </div>
