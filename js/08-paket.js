@@ -135,7 +135,8 @@ function renderSubscriptions(){
   else if(filterTipe==='tempo') list = list.filter(s=>isTempo(s));
   if(filter==='aktif'){
     // Tempo tidak punya batas periode, jadi selalu dianggap aktif selama belum dihapus.
-    list = list.filter(s => isTempo(s) || (s.tanggalMulai <= today && today <= s.tanggalSelesai));
+    // Paket Bulanan yang sudah ditutup manual ("Tutup Paket", status 'selesai') tidak ikut daftar Aktif.
+    list = list.filter(s => isTempo(s) || (s.status!=='selesai' && s.tanggalMulai <= today && today <= s.tanggalSelesai));
   }
   /* Urut ABJAD menurut nama pelanggan (tidak peduli huruf besar/kecil, angka
      diurutkan secara numerik: "Toko 2" sebelum "Toko 10"); kalau namanya sama,
@@ -180,7 +181,7 @@ function renderSubscriptions(){
       const pct = Math.min(Math.round(pctRaw), 100);
       const overKuota = s.terpakai > s.kuotaKg;
       const expired = s.tanggalSelesai < today;
-      statusText = expired ? t('Berakhir') : (overKuota ? t('Lebih Kuota') : t('Aktif'));
+      statusText = s.status==='selesai' ? t('Ditutup') : (expired ? t('Berakhir') : (overKuota ? t('Lebih Kuota') : t('Aktif')));
       const level = overKuota ? 'over' : (pctRaw>=80 ? 'high' : 'ok');
       batteryHTML = `<div class="subs-battery" role="img" aria-label="${t('Kuota terpakai')} ${Math.round(pctRaw)}%">
         <div class="subs-battery-body"><div class="subs-battery-fill ${level}" style="width:${pct}%"></div><span class="subs-battery-pct">${Math.round(pctRaw)}%</span></div><div class="subs-battery-nub"></div>
@@ -386,6 +387,9 @@ async function refreshSubsDetail(){
   document.getElementById('subsPayBadge').innerHTML = `<span class="badge ${lunasNow?'badge-lunas':'badge-belum'}">${lunasNow?t('LUNAS'):t('BELUM LUNAS')}</span>`;
   document.getElementById('btnMarkLunas').style.display = (tempo ? totalTagihan<=0 : s.statusBayar==='lunas') ? 'none' : 'flex';
   // Tombol pindah-sisa: hanya Tempo yang sudah ada pembayaran tapi belum menutup seluruh tagihan.
+  // Tutup Paket: khusus Paket Bulanan yang sudah LUNAS dan belum ditutup (mis. kuota habis padahal tanggal belum lewat).
+  document.getElementById('btnTutupPaket').style.display = (!tempo && s.statusBayar==='lunas' && s.status!=='selesai') ? 'flex' : 'none';
+  document.getElementById('btnBukaPaket').style.display = (!tempo && s.status==='selesai') ? 'flex' : 'none';
   document.getElementById('btnTutupPindahSisa').style.display = (tempo && sisaBayar>0 && (s.dp||0)>0) ? 'flex' : 'none';
 
   renderUsageList();
@@ -1007,6 +1011,32 @@ async function tutupTempoPindahSisa(){
   s.tempoTotal = sisa; s.tempoCount = 0;
   currentUsageList = [];
   showToast(`${t('Siklus ditutup. Sisa')} ${rupiah(sisa)} ${t('dipindahkan ke Tempo baru.')}`);
+  await refreshSubsDetail();
+  renderSubscriptions();
+}
+/* Tutup Paket Bulanan secara manual: dipakai kalau kuota sudah habis dan sudah
+   LUNAS tapi tanggal periode belum lewat, supaya paketnya tidak terus muncul di
+   daftar "Aktif". Hanya mengubah kolom subscriptions.status ('selesai'); data
+   kuota, tagihan, dan transaksi lunas TIDAK disentuh, jadi bisa dibuka kembali. */
+async function tutupPaketBulanan(){
+  const s = subscriptions.find(x=>x.id===currentSubscriptionId);
+  if(!s || isTempo(s)) return;
+  if(s.statusBayar!=='lunas'){ showToast(t('Lunasi paket ini dulu sebelum menutupnya')); return; }
+  if(!confirm(t('Tutup paket ini? Paket tidak lagi muncul di daftar Aktif (data & riwayat tetap tersimpan, bisa dibuka kembali).'))) return;
+  const { error } = await sb.from('subscriptions').update({ status:'selesai' }).eq('id', s.id);
+  if(error){ showToast(t('Gagal menutup paket')); return; }
+  s.status = 'selesai';
+  showToast(t('Paket ditutup'));
+  await refreshSubsDetail();
+  renderSubscriptions();
+}
+async function bukaKembaliPaketBulanan(){
+  const s = subscriptions.find(x=>x.id===currentSubscriptionId);
+  if(!s || isTempo(s) || s.status!=='selesai') return;
+  const { error } = await sb.from('subscriptions').update({ status:'aktif' }).eq('id', s.id);
+  if(error){ showToast(t('Gagal membuka kembali paket')); return; }
+  s.status = 'aktif';
+  showToast(t('Paket dibuka kembali'));
   await refreshSubsDetail();
   renderSubscriptions();
 }

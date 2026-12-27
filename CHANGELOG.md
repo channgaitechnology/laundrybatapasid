@@ -6,6 +6,12 @@ Log kronologis perbaikan, regresi, dan audit — dipindah dari README supaya pan
 
 <!-- isi-dipindah-dari-README -->
 
+## Tombol Tutup Paket (Paket Bulanan) (27 Desember 2026)
+
+- Di Detail Paket Bulanan yang sudah LUNAS muncul tombol "🔒 Tutup Paket" (kuota habis tapi tanggal belum lewat): paket hilang dari daftar Aktif, data & transaksi lunas tetap tersimpan. Ada "🔓 Buka Kembali Paket" untuk membatalkan.
+- Memakai kolom `subscriptions.status` yang sudah ada (nilai `selesai`), tanpa migrasi SQL. `sw.js` v29.
+- Cek DoS: tanpa endpoint/input/query baru; hanya satu UPDATE 1 baris per klik, dibatasi RLS yang sudah ada.
+
 ## Header HP diringkas & form Paket/Tempo 2 kolom (27 Desember 2026)
 
 - Di HP (<=560px): header toko, tombol, dan banner "Bagikan dan Dapat Bonus" dikecilkan supaya form Transaksi lebih muat satu layar.
