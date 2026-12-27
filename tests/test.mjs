@@ -4076,6 +4076,23 @@ const result = await page.evaluate(async () => {
     } finally { cancelExpenseEdit(); expenses = saved; showExpenseTab('catat'); }
   });
 
+  await step('Transaksi Baru: Nama|HP, Tanggal|Estimasi, Diskon|DP, Status|Catatan tiap pasang dalam satu .row2 (2 kolom di HP); Tambah Layanan tepat setelah item-row; Status ikut kartu Layanan', async () => {
+    const pasang = [['inNama','inHP'],['inTanggal','inEstimasi'],['inDiskon','inDP'],['inStatus','inCatatan']];
+    for (const [a, b] of pasang) {
+      const ra = document.getElementById(a).closest('.row2'), rb = document.getElementById(b).closest('.row2');
+      if (!ra || ra !== rb) throw new Error(a + ' dan ' + b + ' harus dalam .row2 yang sama');
+    }
+    const form = document.getElementById('itemForm');
+    if (!form.querySelector(':scope > .item-row') || form.lastElementChild.tagName !== 'BUTTON') throw new Error('tombol + Tambah Layanan harus elemen terakhir #itemForm (setelah .item-row)');
+    if (document.getElementById('inStatus').closest('.card') !== document.getElementById('itNama').closest('.card')) throw new Error('Status/Catatan harus dalam kartu Layanan');
+    if (!document.getElementById('itNama').getAttribute('aria-label')) throw new Error('#itNama harus punya aria-label (label visual disembunyikan di HP)');
+    const kontak = document.querySelector('.trx-kontak-btn');
+    if (!kontak || !kontak.getAttribute('aria-label')) throw new Error('tombol Kontak harus punya aria-label (teksnya disembunyikan di HP)');
+    // Pengeluaran: Catatan selebar penuh di HP, sisanya pasangan 2 kolom
+    const cells = [...document.querySelectorAll('.exp-grid3 > .exp-cell')];
+    if (cells.length !== 9 || !cells[8].querySelector('#expCatatan')) throw new Error('grid pengeluaran harus 9 sel dengan Catatan terakhir');
+  });
+
   await step('Pengeluaran: form 3 kolom sama lebar di layar lebar (seperti Lacak Duit), 2 kolom di HP, urutan isian terjaga', async () => {
     showExpenseTab('catat');
     const grid = document.querySelector('.exp-grid3');
