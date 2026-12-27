@@ -25,6 +25,7 @@ function onSubsTipeChange(){
   document.getElementById('subsPaketField').style.display = tempo ? 'none' : 'block';
   document.getElementById('subsKuotaField').style.display = tempo ? 'none' : 'block';
   document.getElementById('subsRow2').style.gridTemplateColumns = tempo ? '1fr' : '1fr 1fr';
+  document.getElementById('subsRowTipe').style.gridTemplateColumns = tempo ? '1fr' : '1fr 1fr';
   document.getElementById('subsEndPreviewRow').style.display = tempo ? 'none' : 'block';
   document.getElementById('subsTempoHint').style.display = tempo ? 'block' : 'none';
 }

@@ -4093,6 +4093,12 @@ const result = await page.evaluate(async () => {
     if (cells.length !== 9 || !cells[8].querySelector('#expCatatan')) throw new Error('grid pengeluaran harus 9 sel dengan Catatan terakhir');
   });
 
+  await step('Paket/Tempo: Nama|HP, Jenis|Paket, Berat|Catatan, Harga|Tombol tiap pasang dalam satu .row2', async () => {
+    const pair = (a, b) => { const x = document.getElementById(a), y = document.getElementById(b); const r = x && x.closest('.row2'); if (!r || !r.contains(y)) throw new Error(a + ' dan ' + b + ' harus satu .row2'); };
+    pair('subsNama', 'subsHP'); pair('subsTipe', 'subsPaket'); pair('usageBerat', 'usageCatatan'); pair('extraHarga', 'extraSectionSubmitBtn');
+    if (!document.querySelector('.bonus-banner')) throw new Error('banner bonus harus punya class bonus-banner');
+  });
+
   await step('Pengeluaran: form 3 kolom sama lebar di layar lebar (seperti Lacak Duit), 2 kolom di HP, urutan isian terjaga', async () => {
     showExpenseTab('catat');
     const grid = document.querySelector('.exp-grid3');

@@ -292,6 +292,31 @@
     #view-baru .items-list > div:only-child{ padding:0 !important; font-size:11px !important; }
     #itemForm .item-row > div:first-child > label{ display:none; }
   }
+  /* ---- HP (<=560px): header diringkas + modal Paket/Tempo lebih rapat ---- */
+  @media (max-width:560px){
+    .appbar{ padding:8px 12px 12px; border-radius:0 0 16px 16px; }
+    .appbar-title{ gap:8px; }
+    .appbar-title .logo{ width:30px; height:30px; }
+    .appbar-title h1{ font-size:14.5px; line-height:1.2; }
+    .appbar-title p{ font-size:10.5px; line-height:1.2; }
+    .appbar-actions{ gap:5px; }
+    .icon-btn{ min-width:38px; padding:4px 5px 3px; border-radius:10px; }
+    .icon-btn .icon-btn-emoji{ font-size:19px; }
+    .icon-btn .icon-btn-label{ font-size:8px; }
+    .bonus-banner{ padding:6px 12px !important; font-size:12px !important; }
+    main{ padding-top:10px; }
+    #subsModal .modal, #subsDetailModal .modal{ padding-top:16px; }
+    #subsModal .modal h3, #subsDetailModal .modal h3{ margin-bottom:8px; }
+    #subsModal .subs-row-id{ clear:both; }
+    #subsModal label, #subsDetailModal label{ font-size:11.5px; margin-bottom:3px; }
+    #subsModal input, #subsModal select, #subsDetailModal input, #subsDetailModal select{
+      padding:8px 10px; font-size:14px; margin-bottom:8px; border-radius:9px; }
+    #subsModal input:not([type=checkbox]), #subsModal select,
+    #subsDetailModal input:not([type=checkbox]), #subsDetailModal select{ height:38px; box-sizing:border-box; }
+    #subsModal .row2, #subsDetailModal .row2{ gap:0 8px; }
+    #subsDetailModal .subs-btn-cell{ display:flex; align-items:flex-end; }
+    #subsDetailModal .subs-btn-cell .btn{ height:38px; }
+  }
   .exp-diskon-info{ font-size:12.5px; color:var(--ink-soft); margin:6px 0 0; }
   .total-line.exp-jumlah{background:var(--mist);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:12px 0 4px;font-size:15px;}
   .exp-form-actions{display:flex;gap:8px;margin:2px 0 6px;}
@@ -906,7 +931,7 @@
     </button>
   </div>
 </div>
-<button type="button" class="owner-only" onclick="shareReferral()" style="display:block;width:100%;border:none;background:linear-gradient(135deg,var(--suds,#1768AC) 0%, var(--bubble,#4FD1C5) 100%);color:#fff;padding:10px 14px;font-size:13px;font-weight:700;cursor:pointer;text-align:center;">🎁 Bagikan dan Dapat Bonus</button>
+<button type="button" class="owner-only bonus-banner" onclick="shareReferral()" style="display:block;width:100%;border:none;background:linear-gradient(135deg,var(--suds,#1768AC) 0%, var(--bubble,#4FD1C5) 100%);color:#fff;padding:10px 14px;font-size:13px;font-weight:700;cursor:pointer;text-align:center;">🎁 Bagikan dan Dapat Bonus</button>
 <div id="offlineBanner" role="status" style="display:none;padding:7px 14px;font-size:12px;color:#fff;text-align:center;background:#4a4a4a;"></div>
 <div id="subStatusBadge" style="display:none;padding:8px 14px;font-size:12px;color:#fff;text-align:center;"></div>
 
@@ -1388,21 +1413,31 @@
   <div class="modal">
     <button class="modal-close" onclick="closeNewSubscription()" aria-label="Tutup">✕</button>
     <h3 id="subsModalTitle">Pelanggan Paket Baru</h3>
+    <div class="row2 subs-row-id">
+    <div>
     <label for="subsNama">Nama Pelanggan</label>
     <div style="position:relative;">
       <input id="subsNama" placeholder="cth. Ibu Sari" oninput="showContactSuggest('subsNama','subsNamaSuggestBox')" onfocus="showContactSuggest('subsNama','subsNamaSuggestBox')" onblur="hideContactSuggestDelayed('subsNamaSuggestBox')" autocomplete="off">
       <div id="subsNamaSuggestBox" class="suggest-dropdown"></div>
     </div>
+    </div>
+    <div>
     <label for="subsHP">No. WhatsApp</label>
     <input autocomplete="off" id="subsHP" placeholder="cth. 0812xxxxxxx" inputmode="tel">
+    </div>
+    </div>
+    <div class="row2 subs-row-tipe" id="subsRowTipe">
+    <div>
     <label for="subsTipe">Jenis Pelanggan</label>
     <select id="subsTipe" onchange="onSubsTipeChange()">
       <option value="bulanan">Paket Bulanan (kuota kg)</option>
       <option value="tempo">Tempo — Bayar Nanti (tanpa kuota)</option>
     </select>
+    </div>
     <div id="subsPaketField">
       <label for="subsPaket">Pilih Paket</label>
       <select id="subsPaket" onchange="fillSubsFromPaket()"></select>
+    </div>
     </div>
     <div class="row2" id="subsRow2">
       <div id="subsKuotaField"><label for="subsKuota">Kuota (kg)</label><input autocomplete="off" id="subsKuota" type="number" min="0"></div>
@@ -1443,10 +1478,12 @@
         <div><label for="usageTanggal">Tanggal</label><input autocomplete="off" id="usageTanggal" type="date"></div>
         <div><label for="usageEstimasi">Estimasi Selesai</label><input autocomplete="off" id="usageEstimasi" type="date"></div>
       </div>
-      <label for="usageBerat">Berat (kg)</label>
-      <input autocomplete="off" id="usageBerat" type="number" min="0" step="0.1">
-      <label for="usageCatatan">Catatan (opsional)</label>
-      <input autocomplete="off" id="usageCatatan" placeholder="cth. 2 karung">
+      <div class="row2">
+        <div><label for="usageBerat">Berat (kg)</label>
+        <input autocomplete="off" id="usageBerat" type="number" min="0" step="0.1"></div>
+        <div><label for="usageCatatan">Catatan (opsional)</label>
+        <input autocomplete="off" id="usageCatatan" placeholder="cth. 2 karung"></div>
+      </div>
       <button class="btn btn-primary btn-sm" style="width:100%;margin-bottom:18px;" onclick="addUsage()">+ Catat Laundry Masuk</button>
     </div>
 
@@ -1474,9 +1511,11 @@
         </select>
       </div>
     </div>
-    <label for="extraHarga">Harga/satuan</label>
-    <input autocomplete="off" id="extraHarga" type="number" min="0">
-    <button class="btn btn-ghost btn-sm" style="width:100%;margin-bottom:12px;" id="extraSectionSubmitBtn" onclick="addExtraService()">+ Tambah Layanan Ini</button>
+    <div class="row2 subs-row-harga">
+      <div><label for="extraHarga">Harga/satuan</label>
+      <input autocomplete="off" id="extraHarga" type="number" min="0"></div>
+      <div class="subs-btn-cell"><button class="btn btn-ghost btn-sm" style="width:100%;margin-bottom:12px;" id="extraSectionSubmitBtn" onclick="addExtraService()">+ Tambah Layanan Ini</button></div>
+    </div>
 
     <div id="extraDraftListWrap" style="display:none;">
       <p style="font-size:12px;color:var(--ink-soft);margin:0 0 6px;">Layanan yang sudah ditambahkan (belum tersimpan):</p>
