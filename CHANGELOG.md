@@ -6,6 +6,12 @@ Log kronologis perbaikan, regresi, dan audit — dipindah dari README supaya pan
 
 <!-- isi-dipindah-dari-README -->
 
+## Header HP diringkas & form Paket/Tempo 2 kolom (27 Desember 2026)
+
+- Di HP (<=560px): header toko, tombol, dan banner "Bagikan dan Dapat Bonus" dikecilkan supaya form Transaksi lebih muat satu layar.
+- Modal "Pelanggan Paket Baru" (Nama|WA, Jenis|Paket) dan Detail Paket/Tempo (Berat|Catatan, Harga|Tambah Layanan) jadi 2 kolom dengan jarak dirapatkan.
+- `sw.js` naik ke v28. Cek DoS: hanya tata letak, tanpa endpoint/query/input baru.
+
 ## Tombol Hapus permintaan & perbaikan Tolak/Setujui (24 Desember 2026)
 
 - Tombol "Hapus" di "Permintaan Pembayaran Masuk" (permanen, dengan konfirmasi; policy DELETE khusus admin).
