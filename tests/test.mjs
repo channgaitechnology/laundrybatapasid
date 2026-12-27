@@ -1543,6 +1543,53 @@ const result = await page.evaluate(async () => {
     }
   });
 
+  await step('Tutup Paket (Paket Bulanan): tombol hanya tampil saat LUNAS, menutup -> hilang dari daftar Aktif, bisa Buka Kembali; Tempo tidak punya tombol', async () => {
+    const originalConfirm = window.confirm, originalFrom = sb.from;
+    const savedSub = { sb: bulananSub.statusBayar, st: bulananSub.status }, savedSubs = subscriptions.slice(), savedId = currentSubscriptionId;
+    const savedRows = fakeUsageRows, savedList = currentUsageList.slice();
+    window.confirm = () => true;
+    let updates = [];
+    try {
+      sb.from = (table) => {
+        if (table === 'subscriptions') {
+          const q = { update: (row) => { updates.push(row); return q; }, eq: () => q, select: () => q, then: (resolve) => resolve({ data: null, error: null }) };
+          return q;
+        }
+        return originalFrom(table);
+      };
+      fakeUsageRows = [];
+      const vis = () => { const el = document.getElementById('subsFilterStatus'); el.value = 'semua'; const c = (id) => document.getElementById(id).style.display; return { tutup: c('btnTutupPaket'), buka: c('btnBukaPaket') }; };
+      bulananSub.status = 'aktif'; bulananSub.statusBayar = 'belum';
+      await openSubsDetail('sub-bulanan-1');
+      if (vis().tutup !== 'none') throw new Error('Tutup Paket tidak boleh tampil sebelum lunas');
+      bulananSub.statusBayar = 'lunas';
+      await refreshSubsDetail();
+      if (vis().tutup === 'none') throw new Error('Tutup Paket harus tampil saat paket lunas');
+      await tutupPaketBulanan();
+      if (bulananSub.status !== 'selesai' || !updates.some(u => u.status === 'selesai')) throw new Error('status harus jadi selesai & tersimpan');
+      if (vis().buka === 'none' || vis().tutup !== 'none') throw new Error('setelah ditutup: Buka Kembali tampil, Tutup Paket sembunyi');
+      // daftar Aktif: pakai tanggal hari ini yang masuk periode paket supaya hanya status yang membedakan
+      const savedStart = bulananSub.tanggalMulai, savedEnd = bulananSub.tanggalSelesai;
+      bulananSub.tanggalMulai = '2000-01-01'; bulananSub.tanggalSelesai = '2999-12-31';
+      document.getElementById('subsFilterStatus').value = 'aktif'; document.getElementById('subsFilterTipe').value = 'semua'; document.getElementById('subsSearchInput').value = '';
+      renderSubscriptions();
+      if (document.getElementById('subscriptionList').textContent.includes('Sari Bulanan')) throw new Error('paket ditutup tidak boleh muncul di daftar Aktif');
+      await bukaKembaliPaketBulanan();
+      if (bulananSub.status !== 'aktif') throw new Error('Buka Kembali harus mengembalikan status aktif');
+      renderSubscriptions();
+      if (!document.getElementById('subscriptionList').textContent.includes('Sari Bulanan')) throw new Error('paket dibuka kembali harus muncul lagi di Aktif');
+      bulananSub.tanggalMulai = savedStart; bulananSub.tanggalSelesai = savedEnd;
+      currentSubscriptionId = 'sub-tempo-1';
+      await refreshSubsDetail();
+      if (vis().tutup !== 'none') throw new Error('Tempo tidak boleh punya tombol Tutup Paket');
+    } finally {
+      window.confirm = originalConfirm; sb.from = originalFrom;
+      bulananSub.statusBayar = savedSub.sb; bulananSub.status = savedSub.st; subscriptions = savedSubs; currentSubscriptionId = savedId;
+      fakeUsageRows = savedRows; currentUsageList = savedList;
+      document.getElementById('subsFilterStatus').value = 'aktif'; renderSubscriptions();
+    }
+  });
+
   await step('tutupTempoPindahSisa(): sisa belum lunas dipindah ke Tempo baru -- transaksi lama sebesar kas masuk saja, sisa jadi tagihan awal siklus baru dan baru masuk omset saat dilunasi (tidak dobel)', async () => {
     const originalConfirm = window.confirm;
     const savedSub = { dp:tempoSub.dp, saldo:tempoSub.saldoSebelumnya, sb:tempoSub.statusBayar, la:tempoSub.lunasAt, ti:tempoSub.transactionId, tt:tempoSub.tempoTotal, tc:tempoSub.tempoCount };
