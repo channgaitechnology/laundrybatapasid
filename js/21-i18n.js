@@ -59,6 +59,7 @@ const I18N_EN = {
   '🖨️ Cetak Nota': '🖨️ Print Receipt',
   'Kas Masuk Bulan Ini': 'Cash Received This Month',
   'Nama Toko / Tempat Bayar (opsional)': 'Store / Payee Name (optional)',
+  'Nama Toko (opsional)': 'Store Name (optional)',
   '✏️ Sedang mengedit pengeluaran — ubah lalu tekan': '✏️ Editing an expense — make your changes, then tap',
   'Total pengeluaran tiap kategori pada periode di atas.': 'Total expenses per category for the period above.',
   'Rekap per Toko': 'Summary by Store',

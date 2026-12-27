@@ -11,6 +11,18 @@ Log kronologis perbaikan, regresi, dan audit — dipindah dari README supaya pan
 - Tombol "Hapus" di "Permintaan Pembayaran Masuk" (permanen, dengan konfirmasi; policy DELETE khusus admin).
 - Tolak/Setujui gagal karena kolom `processed_by_email` belum ada di database; kolom sudah ditambahkan.
 
+## Form Transaksi & Pengeluaran 2 kolom di HP, jarak dirapatkan (27 Desember 2026)
+
+- Di HP (<=560px) form **Pengeluaran** jadi 2 kolom penuh (Tanggal | Nama, Qty | Satuan, Harga | Diskon,
+  Kategori | Toko, Catatan selebar penuh) dan form **Transaksi Baru** juga 2 kolom: Nama | No. WhatsApp
+  (tombol Kontak jadi ikon), Tanggal | Estimasi, Layanan penuh lalu Qty | Satuan dan Harga | + Tambah
+  Layanan, Diskon | DP, Status | Catatan. Jarak antar baris, padding kartu, dan ukuran kolom dirapatkan
+  supaya tidak banyak scroll.
+- Kartu "Status Pembayaran" digabung ke kartu Layanan (urutan: Diskon/DP, Status/Catatan, Total);
+  judul "Data Pelanggan" disembunyikan di HP; label "Nama Toko / Tempat Bayar (opsional)" dipendekkan
+  jadi "Nama Toko (opsional)". Urutan isian/Enter tidak berubah.
+- `sw.js` -> `laundry-batapas-v27`. Cek DoS: hanya tata letak.
+
 ## Form Pengeluaran 3 kolom & hapus diskon cepat (27 Desember 2026)
 
 - Form Catat Pengeluaran ditata 3 kolom sama lebar di layar lebar (2 kolom di HP) seperti Lacak Duit:

@@ -264,7 +264,34 @@
   .exp-grid3{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
   .exp-grid3 .exp-cell{ min-width:0; }
   .exp-grid3 .exp-cell > input, .exp-grid3 .exp-cell > select{ width:100%; }
-  @media (max-width:560px){ .exp-grid3{ grid-template-columns:1fr 1fr; } .exp-grid3 .exp-full{ grid-column:1 / -1; } }
+  /* ---- HP (<=560px): form Transaksi & Pengeluaran 2 kolom + jarak dirapatkan supaya muat 1 layar ---- */
+  @media (max-width:560px){
+    .exp-grid3{ grid-template-columns:1fr 1fr; gap:0 8px; }
+    .exp-grid3 .exp-cell:last-child{ grid-column:1 / -1; }
+    #view-baru .card, #view-pengeluaran .card{ padding:12px; margin-bottom:10px; }
+    #view-baru .card h2, #view-pengeluaran .card h2{ font-size:14px; margin:0 0 8px; }
+    #view-baru label, #view-pengeluaran .exp-grid3 label{ font-size:11.5px; margin-bottom:3px; }
+    #view-baru input, #view-baru select, #view-baru textarea,
+    #view-pengeluaran .exp-grid3 input, #view-pengeluaran .exp-grid3 select{
+      padding:8px 10px; font-size:14px; margin-bottom:8px; border-radius:9px; }
+    #view-baru input:not([type=checkbox]):not([type=radio]), #view-baru select,
+    #view-pengeluaran .exp-grid3 input, #view-pengeluaran .exp-grid3 select{ height:38px; box-sizing:border-box; }
+    #view-baru .row2, #view-baru .item-row, #itemForm{ gap:0 8px; }
+    #view-baru .total-line, #view-pengeluaran .total-line{ margin-top:4px; padding-top:8px; font-size:15px; }
+    #view-baru .trx-kontak-txt{ display:none; }
+    #view-baru .trx-kontak-btn{ padding:0 10px !important; margin-bottom:8px; }
+    #view-baru #inCatatan{ height:36px; min-height:0; resize:none; }
+    #view-baru .trx-h2-hide-sm{ display:none; }
+    #view-baru #submitTrxBtn{ padding:10px !important; }
+    /* Layanan: Layanan (penuh) / Qty | Satuan / Harga | + Tambah */
+    #itemForm{ display:grid; grid-template-columns:1fr 1fr; align-items:end; margin-bottom:6px; }
+    #itemForm .item-row{ display:contents; }
+    #itemForm .item-row > div:first-child{ grid-column:1 / -1; }
+    #itemForm .item-row > div:empty{ display:none; }
+    #itemForm > button{ margin-bottom:8px; height:36px; }
+    #view-baru .items-list > div:only-child{ padding:0 !important; font-size:11px !important; }
+    #itemForm .item-row > div:first-child > label{ display:none; }
+  }
   .exp-diskon-info{ font-size:12.5px; color:var(--ink-soft); margin:6px 0 0; }
   .total-line.exp-jumlah{background:var(--mist);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:12px 0 4px;font-size:15px;}
   .exp-form-actions{display:flex;gap:8px;margin:2px 0 6px;}
@@ -889,16 +916,22 @@
   <section class="view active" id="view-baru">
     <button type="button" class="btn btn-outline btn-sm" style="width:100%;margin-bottom:10px;" onclick="openRekapPelanggan()">🧮 Rekap Transaksi Pelanggan</button>
     <div class="card">
-      <h2>Data Pelanggan</h2>
+      <h2 class="trx-h2-hide-sm">Data Pelanggan</h2>
+      <div class="row2 trx-row-pelanggan">
+        <div>
       <label for="inNama">Nama Pelanggan</label>
-      <div style="position:relative;">
-        <input id="inNama" placeholder="cth. Budi Santoso" oninput="showContactSuggest('inNama','inNamaSuggestBox')" onfocus="showContactSuggest('inNama','inNamaSuggestBox')" onblur="hideContactSuggestDelayed('inNamaSuggestBox')" autocomplete="off">
-        <div id="inNamaSuggestBox" class="suggest-dropdown"></div>
-      </div>
+        <div style="position:relative;">
+          <input id="inNama" placeholder="cth. Budi Santoso" oninput="showContactSuggest('inNama','inNamaSuggestBox')" onfocus="showContactSuggest('inNama','inNamaSuggestBox')" onblur="hideContactSuggestDelayed('inNamaSuggestBox')" autocomplete="off">
+          <div id="inNamaSuggestBox" class="suggest-dropdown"></div>
+        </div>
+        </div>
+        <div>
       <label for="inHP">No. WhatsApp</label>
-      <div style="display:flex;gap:8px;">
-        <input autocomplete="off" id="inHP" placeholder="cth. 0812xxxxxxx" inputmode="tel" style="flex:1;">
-        <button type="button" class="btn btn-ghost btn-sm" style="width:auto;padding:0 14px;white-space:nowrap;" onclick="pickContact()">📇 Kontak</button>
+        <div style="display:flex;gap:8px;">
+          <input autocomplete="off" id="inHP" placeholder="cth. 0812xxxxxxx" inputmode="tel" style="flex:1;">
+          <button type="button" class="btn btn-ghost btn-sm trx-kontak-btn" style="width:auto;padding:0 14px;white-space:nowrap;" onclick="pickContact()" aria-label="Pilih dari kontak" title="Pilih dari kontak">📇<span class="trx-kontak-txt"> Kontak</span></button>
+        </div>
+        </div>
       </div>
       <div class="row2">
         <div>
@@ -921,7 +954,7 @@
         <div class="item-row">
           <div style="position:relative;">
             <label>Layanan</label>
-            <input id="itNama" placeholder="cth. Cuci + Setrika (pilih dari saran)" oninput="showLayananSuggest()" onfocus="showLayananSuggest()" onblur="hideLayananSuggestDelayed()" autocomplete="off">
+            <input id="itNama" aria-label="Layanan" placeholder="cth. Cuci + Setrika (pilih dari saran)" oninput="showLayananSuggest()" onfocus="showLayananSuggest()" onblur="hideLayananSuggestDelayed()" autocomplete="off">
             <div id="layananSuggestBox" class="suggest-dropdown"></div>
           </div>
           <div>
@@ -961,18 +994,22 @@
           <input autocomplete="off" id="inDP" type="number" min="0" value="0">
         </div>
       </div>
+      <div class="row2 trx-row-status">
+        <div>
+          <label for="inStatus">Status Pembayaran</label>
+          <select id="inStatus">
+            <option value="lunas">Lunas</option>
+            <option value="belum" selected>Belum Lunas</option>
+          </select>
+        </div>
+        <div>
+          <label for="inCatatan">Catatan (opsional)</label>
+          <textarea id="inCatatan" rows="2" placeholder="cth. Noda di kerah"></textarea>
+        </div>
+      </div>
       <div class="total-line"><span>Total Tagihan</span><span id="totalPreview">Rp0</span></div>
     </div>
 
-    <div class="card">
-      <h2>Status Pembayaran</h2>
-      <select id="inStatus" aria-label="Status pembayaran">
-        <option value="lunas">Lunas</option>
-        <option value="belum" selected>Belum Lunas</option>
-      </select>
-      <label for="inCatatan">Catatan (opsional)</label>
-      <textarea id="inCatatan" rows="2" placeholder="cth. Ada noda membandel di kerah"></textarea>
-    </div>
 
     <button class="btn btn-primary" id="submitTrxBtn" style="padding:14px;font-size:15.5px;" onclick="submitTransaction()">Simpan &amp; Buat Nota</button>
     <button class="btn btn-ghost" id="cancelEditTrxBtn" style="margin-top:10px;display:none;" onclick="cancelEditTransaction()">Batal Edit</button>
@@ -1261,7 +1298,7 @@
         <input id="expKategori" maxlength="60" placeholder="cth. Listrik, Gaji Karyawan, ... (bisa tambah baru)" oninput="showExpKategoriSuggest()" onfocus="showExpKategoriSuggest()" onblur="hideExpKategoriSuggestDelayed()" autocomplete="off">
         <div id="expKategoriSuggestBox" class="suggest-dropdown"></div>
       </div></div>
-        <div class="exp-cell exp-full"><label for="expToko">Nama Toko / Tempat Bayar (opsional)</label>
+        <div class="exp-cell exp-full"><label for="expToko">Nama Toko (opsional)</label>
           <div style="position:relative;">
         <input id="expToko" maxlength="80" placeholder="cth. Toko Sinar Jaya, PLN, Agen Gas Pak Budi" oninput="showExpTokoSuggest()" onfocus="showExpTokoSuggest()" onblur="hideExpTokoSuggestDelayed()" autocomplete="off">
         <div id="expTokoSuggestBox" class="suggest-dropdown"></div>
