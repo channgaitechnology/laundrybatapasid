@@ -6,6 +6,11 @@ Log kronologis perbaikan, regresi, dan audit — dipindah dari README supaya pan
 
 <!-- isi-dipindah-dari-README -->
 
+## Pencarian di tab Pengeluaran (31 Desember 2026)
+
+- Kolom cari di halaman Riwayat Pengeluaran: mencari nama barang, kategori, toko, dan catatan di SEMUA periode (bukan hanya periode terpilih). Total & jumlah hasil ditampilkan; kartu yang digambar maksimal 200 terbaru. `sw.js` v31.
+- Cek DoS: tanpa endpoint/query database baru (mencari di data yang sudah ada di memori); input dibatasi 80 karakter, hasil dibatasi 200 kartu.
+
 ## Jarak antar kolom dirapatkan di semua tab (31 Desember 2026)
 
 - Label, kolom isian, kartu, kotak ringkasan, dan modal dibuat lebih rapat di semua tab (bukan hanya HP) supaya halaman tidak panjang & sedikit scroll.
