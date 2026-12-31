@@ -438,34 +438,9 @@ function getExpPeriodeRange(){
   }
   return null;
 }
-function renderExpenseList(){
-  if(!document.getElementById('expBulan').value) document.getElementById('expBulan').value = todayISO().slice(0,7);
-  if(!document.getElementById('expHari').value) document.getElementById('expHari').value = todayISO();
-  const range = getExpPeriodeRange();
-  const el = document.getElementById('expenseList');
-  if(!range){
-    document.getElementById('expStTotal').textContent = rupiah(0);
-    document.getElementById('expStCount').textContent = '0';
-    el.innerHTML = `<div class="empty"><h3>${t('Lengkapi periode dulu')}</h3></div>`;
-    expenseReportCache = null;
-    renderExpenseCategoryRecap([]);
-    renderExpenseStoreRecap([]);
-    renderExpenseCategoryMonthly();
-    return;
-  }
-  const listAsc = sortByTanggalAsc(visibleExpenses().filter(e=>e.tanggal>=range.dari && e.tanggal<=range.sampai));
-  const total = listAsc.reduce((s,e)=>s+e.jumlah,0);
-  document.getElementById('expStTotal').textContent = rupiah(total);
-  document.getElementById('expStCount').textContent = listAsc.length;
-
-  if(listAsc.length===0){
-    el.innerHTML = `<div class="empty">
-      <svg class="bubble-icon" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="21" stroke="#146C8E" stroke-width="2" opacity="0.4"/></svg>
-      <h3>${t('Belum ada pengeluaran periode ini')}</h3>
-      <p>${t('Catat pengeluaran seperti listrik, gaji, atau sabun lewat halaman Catat.')}</p>
-    </div>`;
-  } else {
-    el.innerHTML = listAsc.slice().reverse().map(e=>`
+/* Kartu satu pengeluaran di daftar Riwayat (dipakai juga oleh hasil pencarian). */
+function expenseCardHTML(e){
+  return `
       <div class="trx-card" data-exp-id="${escapeHTML(String(e.id))}">
         <div class="trx-top">
           <div>
@@ -482,8 +457,66 @@ function renderExpenseList(){
           <button class="btn btn-ghost btn-sm" onclick="editExpense('${e.id}')">${t('✏️ Edit')}</button>
           <button class="btn btn-danger-ghost btn-sm" onclick="deleteExpense('${e.id}')">${t('🗑️ Hapus')}</button>
         </div>
-      </div>
-    `).join('');
+      </div>`;
+}
+/* Pencarian pengeluaran: mencari di nama barang, kategori, toko, dan catatan
+   (huruf besar/kecil diabaikan) di SEMUA periode, bukan hanya periode terpilih,
+   supaya catatan lama gampang ditemukan. Jumlah kartu yang digambar dibatasi
+   EXP_SEARCH_MAX supaya halaman tetap ringan. */
+var EXP_SEARCH_MAX = 200;
+function expenseSearchQuery(){
+  const el = document.getElementById('expSearchInput');
+  return el ? el.value.trim().toLowerCase().slice(0,80) : '';
+}
+function renderExpenseSearch(q){
+  const el = document.getElementById('expenseList');
+  const info = document.getElementById('expSearchInfo');
+  const hits = sortByTanggalAsc(visibleExpenses().filter(e=>
+    [e.nama,e.kategori,e.toko,e.catatan].some(v=>String(v||'').toLowerCase().includes(q))));
+  const total = hits.reduce((a,e)=>a+e.jumlah,0);
+  info.hidden = false;
+  if(hits.length===0){
+    info.textContent = t('Pencarian di semua periode');
+    el.innerHTML = `<div class="empty"><h3>${t('Tidak ada pengeluaran yang cocok')}</h3></div>`;
+    return;
+  }
+  const shown = hits.slice().reverse().slice(0, EXP_SEARCH_MAX);
+  info.textContent = `${t('Pencarian di semua periode')}: ${hits.length} ${t('catatan')} · ${t('Total')} ${rupiah(total)}` + (hits.length>shown.length ? ` · ${t('menampilkan')} ${shown.length} ${t('terbaru')}` : '');
+  el.innerHTML = shown.map(expenseCardHTML).join('');
+}
+function renderExpenseList(){
+  if(!document.getElementById('expBulan').value) document.getElementById('expBulan').value = todayISO().slice(0,7);
+  if(!document.getElementById('expHari').value) document.getElementById('expHari').value = todayISO();
+  const range = getExpPeriodeRange();
+  const el = document.getElementById('expenseList');
+  const searchQ = expenseSearchQuery();
+  if(!searchQ) document.getElementById('expSearchInfo').hidden = true;
+  if(!range){
+    document.getElementById('expStTotal').textContent = rupiah(0);
+    document.getElementById('expStCount').textContent = '0';
+    el.innerHTML = `<div class="empty"><h3>${t('Lengkapi periode dulu')}</h3></div>`;
+    if(searchQ) renderExpenseSearch(searchQ);
+    expenseReportCache = null;
+    renderExpenseCategoryRecap([]);
+    renderExpenseStoreRecap([]);
+    renderExpenseCategoryMonthly();
+    return;
+  }
+  const listAsc = sortByTanggalAsc(visibleExpenses().filter(e=>e.tanggal>=range.dari && e.tanggal<=range.sampai));
+  const total = listAsc.reduce((s,e)=>s+e.jumlah,0);
+  document.getElementById('expStTotal').textContent = rupiah(total);
+  document.getElementById('expStCount').textContent = listAsc.length;
+
+  if(searchQ){
+    renderExpenseSearch(searchQ);
+  } else if(listAsc.length===0){
+    el.innerHTML = `<div class="empty">
+      <svg class="bubble-icon" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="21" stroke="#146C8E" stroke-width="2" opacity="0.4"/></svg>
+      <h3>${t('Belum ada pengeluaran periode ini')}</h3>
+      <p>${t('Catat pengeluaran seperti listrik, gaji, atau sabun lewat halaman Catat.')}</p>
+    </div>`;
+  } else {
+    el.innerHTML = listAsc.slice().reverse().map(expenseCardHTML).join('');
   }
   expenseReportCache = { range, list: listAsc, total };
   renderExpenseCategoryRecap(listAsc);

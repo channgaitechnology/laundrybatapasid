@@ -4148,6 +4148,28 @@ const result = await page.evaluate(async () => {
     if (!r || !r.contains(document.getElementById('rankBulan')) || !r.contains(document.getElementById('rankTahun'))) throw new Error('Jenis Periode, Bulan, Tahun harus satu .rank-row');
   });
 
+  await step('Pencarian Pengeluaran: cari nama/kategori/toko/catatan di semua periode, huruf besar-kecil diabaikan, kosong = kembali normal', async () => {
+    const savedExp = expenses, input = document.getElementById('expSearchInput');
+    const mk = (id, tanggal, nama, kategori, toko, catatan, jumlah) => ({ id, tanggal, nama, kategori, toko, catatan, jumlah, qty:1, satuan:'pcs', harga:jumlah, diskon:0, outletId:null });
+    try {
+      expenses = [mk('s1','2020-01-05','Sabun Cair 5L','Perlengkapan','Toko Sinar','',30000), mk('s2','2019-03-02','Bayar Listrik','Listrik','PLN','bulan Maret',500000)];
+      const list = document.getElementById('expenseList'), info = document.getElementById('expSearchInfo');
+      const cari = (q) => { input.value = q; renderExpenseList(); return list.textContent; };
+      if (!cari('sabun').includes('Sabun Cair 5L') || cari('sabun').includes('Bayar Listrik')) throw new Error('cari nama harus menemukan Sabun saja (walau beda periode)');
+      if (info.hidden) throw new Error('info hasil pencarian harus tampil');
+      if (!cari('SINAR').includes('Sabun Cair 5L')) throw new Error('cari toko (huruf besar) harus menemukan');
+      if (!cari('maret').includes('Bayar Listrik')) throw new Error('cari catatan harus menemukan');
+      if (!cari('perlengkapan').includes('Sabun Cair 5L')) throw new Error('cari kategori harus menemukan');
+      if (!cari('tidak-ada-xyz').includes('Tidak ada pengeluaran yang cocok')) throw new Error('tanpa hasil harus ada pesan');
+      cari('');
+      if (!info.hidden) throw new Error('info pencarian harus disembunyikan saat kosong');
+      if (list.textContent.includes('Sabun Cair 5L')) throw new Error('tanpa pencarian, pengeluaran di luar periode tidak boleh tampil');
+      if (input.maxLength !== 80) throw new Error('kolom cari harus dibatasi 80 karakter');
+    } finally {
+      expenses = savedExp; input.value = ''; renderExpenseList();
+    }
+  });
+
   await step('Paket/Tempo: Nama|HP, Jenis|Paket, Berat|Catatan, Harga|Tombol tiap pasang dalam satu .row2', async () => {
     const pair = (a, b) => { const x = document.getElementById(a), y = document.getElementById(b); const r = x && x.closest('.row2'); if (!r || !r.contains(y)) throw new Error(a + ' dan ' + b + ' harus satu .row2'); };
     pair('subsNama', 'subsHP'); pair('subsTipe', 'subsPaket'); pair('usageBerat', 'usageCatatan'); pair('extraHarga', 'extraSectionSubmitBtn');
