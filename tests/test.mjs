@@ -4140,6 +4140,14 @@ const result = await page.evaluate(async () => {
     if (cells.length !== 9 || !cells[8].querySelector('#expCatatan')) throw new Error('grid pengeluaran harus 9 sel dengan Catatan terakhir');
   });
 
+  await step('Riwayat: Status, Dari, Sampai dalam satu grid filter (rapat); Peringkat: Jenis Periode sejajar Bulan/Tahun', async () => {
+    const g = document.querySelector('.hist-filter');
+    if (!g) throw new Error('.hist-filter harus ada');
+    for (const id of ['historyStatusFilter','historyDariFilter','historySampaiFilter','historyResetFilterBtn']) if (!g.querySelector('#' + id)) throw new Error(id + ' harus di dalam .hist-filter');
+    const r = document.getElementById('rankPeriodeType').closest('.rank-row');
+    if (!r || !r.contains(document.getElementById('rankBulan')) || !r.contains(document.getElementById('rankTahun'))) throw new Error('Jenis Periode, Bulan, Tahun harus satu .rank-row');
+  });
+
   await step('Paket/Tempo: Nama|HP, Jenis|Paket, Berat|Catatan, Harga|Tombol tiap pasang dalam satu .row2', async () => {
     const pair = (a, b) => { const x = document.getElementById(a), y = document.getElementById(b); const r = x && x.closest('.row2'); if (!r || !r.contains(y)) throw new Error(a + ' dan ' + b + ' harus satu .row2'); };
     pair('subsNama', 'subsHP'); pair('subsTipe', 'subsPaket'); pair('usageBerat', 'usageCatatan'); pair('extraHarga', 'extraSectionSubmitBtn');
