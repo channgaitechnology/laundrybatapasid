@@ -884,6 +884,28 @@
        di situ cuma bikin kotak-kotaknya sempit, bukan memenuhi ruang kosong. */
     .stat-grid{grid-template-columns:repeat(4,1fr);}
   }
+
+  /* ---- Rapatkan jarak di SEMUA tab (kurangi ruang kosong & scroll) ---- */
+  main{padding-top:10px;padding-bottom:20px;}
+  main .card{padding:12px 14px;margin-bottom:10px;}
+  main .card h2{margin-bottom:8px;}
+  main label, .modal label{font-size:12px;margin-bottom:3px;}
+  main input, main select, main textarea, .modal input, .modal select, .modal textarea{
+    padding:8px 10px;margin-bottom:8px;border-radius:9px;}
+  main .row2, .modal .row2{gap:0 8px;}
+  main .stat-grid{gap:8px;margin-bottom:10px;}
+  main .stat-card{padding:10px 12px;}
+  main .search-bar{margin-bottom:8px;}
+  main .search-bar input{margin-bottom:0;}
+  main .section-title{margin:12px 2px 6px;}
+  .exp-grid3{gap:0 10px;}
+  .hist-filter{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 8px;margin-bottom:4px;}
+  .hist-filter > div{min-width:0;}
+  .hist-filter-reset{grid-column:1 / -1;margin-bottom:8px;}
+  @media (max-width:560px){
+    .hist-filter{grid-template-columns:1fr 1fr;}
+    .hist-filter > div:first-child{grid-column:1 / -1;}
+  }
 </style>
 </head>
 <body>
@@ -1065,7 +1087,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
       <input autocomplete="off" id="searchInput" type="search" placeholder="Cari nama atau no. nota..." oninput="renderHistory()">
     </div>
-    <div class="row2" style="margin-bottom:10px;">
+    <div class="hist-filter">
       <div>
         <label for="historyStatusFilter">Status</label>
         <select id="historyStatusFilter" onchange="renderHistory()">
@@ -1075,14 +1097,10 @@
         </select>
       </div>
       <div><label for="historyDariFilter">Dari Tanggal</label><input autocomplete="off" id="historyDariFilter" type="date" onchange="renderHistory()"></div>
-    </div>
-    <div class="row2" style="margin-bottom:10px;">
       <div><label for="historySampaiFilter">Sampai Tanggal</label><input autocomplete="off" id="historySampaiFilter" type="date" onchange="renderHistory()"></div>
-      <div style="display:flex;align-items:flex-end;">
-        <button class="btn btn-outline btn-sm" id="historyResetFilterBtn" style="display:none;width:100%;" onclick="resetHistoryFilter()">✕ Bersihkan Filter</button>
-      </div>
+      <button class="btn btn-outline btn-sm hist-filter-reset" id="historyResetFilterBtn" style="display:none;width:100%;" onclick="resetHistoryFilter()">✕ Bersihkan Filter</button>
     </div>
-    <div class="card owner-only" style="margin-top:14px;">
+    <div class="card owner-only" style="margin-top:8px;">
       <h2>Backup Semua Nota</h2>
       <label for="historyBackupType">Jenis Nota</label>
       <select id="historyBackupType">
@@ -1226,14 +1244,20 @@
         <h2 style="margin:0;">Peringkat Pemasukan Pelanggan</h2>
         <button class="btn btn-accent btn-sm" style="width:auto;" onclick="downloadPeringkatPelangganPDF()">Unduh PDF</button>
       </div>
+      <div class="row2 rank-row">
+      <div>
       <label for="rankPeriodeType">Jenis Periode</label>
       <select id="rankPeriodeType" onchange="toggleRankPeriodeFields()">
         <option value="bulanan">Per Bulan</option>
         <option value="tahunan">Per Tahun</option>
         <option value="semua">Semua Waktu</option>
       </select>
+      </div>
+      <div>
       <div id="rankBulanField"><label for="rankBulan">Pilih Bulan</label><input autocomplete="off" id="rankBulan" type="month"></div>
       <div id="rankTahunField" style="display:none;"><label for="rankTahun">Pilih Tahun</label><input autocomplete="off" id="rankTahun" type="number" min="2000" max="2100" placeholder="cth. 2026"></div>
+      </div>
+      </div>
       <button class="btn btn-outline btn-sm" style="width:100%;margin-top:8px;margin-bottom:12px;" onclick="renderPeringkatPelanggan()">Tampilkan</button>
       <p style="font-size:12px;color:var(--ink-soft);margin:-6px 0 10px;">Diurutkan dari pelanggan dengan total pembayaran terbanyak.</p>
       <div id="rankList"></div>

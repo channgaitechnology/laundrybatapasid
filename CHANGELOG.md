@@ -6,6 +6,12 @@ Log kronologis perbaikan, regresi, dan audit — dipindah dari README supaya pan
 
 <!-- isi-dipindah-dari-README -->
 
+## Jarak antar kolom dirapatkan di semua tab (31 Desember 2026)
+
+- Label, kolom isian, kartu, kotak ringkasan, dan modal dibuat lebih rapat di semua tab (bukan hanya HP) supaya halaman tidak panjang & sedikit scroll.
+- Riwayat: filter Status, Dari Tanggal, Sampai Tanggal jadi satu baris (3 kolom; di HP Status satu baris penuh, Dari|Sampai sejajar). Peringkat Pelanggan: Jenis Periode sejajar Bulan/Tahun.
+- `sw.js` v30. Cek DoS: hanya tata letak, tanpa endpoint/input/query baru.
+
 ## Tombol Tutup Paket (Paket Bulanan) (27 Desember 2026)
 
 - Di Detail Paket Bulanan yang sudah LUNAS muncul tombol "🔒 Tutup Paket" (kuota habis tapi tanggal belum lewat): paket hilang dari daftar Aktif, data & transaksi lunas tetap tersimpan. Ada "🔓 Buka Kembali Paket" untuk membatalkan.
